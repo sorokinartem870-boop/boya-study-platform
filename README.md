@@ -11,7 +11,8 @@ Russian-language beginner Chinese study platform aligned with the public table o
 - Vocabulary flashcards and a searchable course dictionary.
 - Personal dashboard with lesson statistics, saved vocabulary, activity streak from completed lessons, and achievement milestones.
 - 30-question course exam using the lesson self-check bank.
-- Sentence-order builder, listening comprehension, and Chinese pronunciation recording for self-comparison.
+- Sentence-order builder, real-life conversation scenarios, listening comprehension, and Chinese pronunciation recording for self-comparison.
+- Timed 15-minute course exam with a review of incorrect answers.
 - Introductory radical/component reference.
 - Sign-up and sign-in with Supabase Auth.
 - Per-account lesson completion and favorites.
