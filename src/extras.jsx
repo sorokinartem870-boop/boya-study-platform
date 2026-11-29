@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useRef } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { BookOpen, Trophy, Headphones, Mic, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star } from 'lucide-react';
 import { pinyin } from 'pinyin-pro';
 const allWords = lessons => lessons.flatMap(l=>l.vocabulary.map((w,i)=>({...w,id:l.id+'-'+i,lesson:l.n})));
@@ -23,10 +23,11 @@ function Dashboard({lessons,completed,favorites,reviewCards,completionDates,onGo
  <p className="smallnote">Серия занятий считается по датам завершения уроков, сохранённым в аккаунте. Она не учитывает занятия, которые не были отмечены как завершённые.</p></Panel>
 }
 function Exam({lessons}){
- const [index,setIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false);const lesson=lessons[index];const score=lessons.reduce((n,l,i)=>n+(answers[i]===l.answer?1:0),0);
+ const [index,setIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[timeLeft,setTimeLeft]=useState(15*60);const lesson=lessons[index];
+ useEffect(()=>{if(finished)return;if(timeLeft<=0){setFinished(true);return;}const timer=setTimeout(()=>setTimeLeft(t=>t-1),1000);return()=>clearTimeout(timer)},[timeLeft,finished]);const score=lessons.reduce((n,l,i)=>n+(answers[i]===l.answer?1:0),0);
  const reset=()=>{setIndex(0);setAnswers({});setFinished(false)};
  return <Panel eyebrow="КОНТРОЛЬ ЗНАНИЙ · 30 ВОПРОСОВ" title={<>Большой <em>экзамен.</em></>}>
- {!finished?<><div className="exam-progress"><span>Вопрос {index+1} из {lessons.length}</span><div className="bar"><span style={{width:((index+1)/lessons.length*100)+'%'}}/></div></div><section className="studysection quizsection"><small className="tag">УРОК {lesson.n} · {lesson.title}</small><h2>{lesson.question}</h2><div className="quizoptions">{lesson.options.map((o,i)=><button key={i} className={answers[index]===i?'chosen':''} onClick={()=>setAnswers(a=>({...a,[index]:i}))}>{String.fromCharCode(65+i)}. {o}</button>)}</div><div className="actions"><button className="btn pale" disabled={index===0} onClick={()=>setIndex(x=>x-1)}>Назад</button><button className="btn dark" disabled={answers[index]===undefined} onClick={()=>index===lessons.length-1?setFinished(true):setIndex(x=>x+1)}>{index===lessons.length-1?'Завершить экзамен':'Следующий вопрос'}</button></div></section></>:<section className="studysection exam-result"><Trophy/><h2>Результат: {score} из {lessons.length}</h2><p>{Math.round(score/lessons.length*100)}% правильных ответов. {score>=24?'Отличное знание материала!':score>=15?'Хорошая основа. Повтори вопросы с ошибками.':'Повтори уроки и попробуй снова.'}</p><button className="btn dark" onClick={reset}><RotateCcw/> Пройти ещё раз</button></section>}</Panel>
+ {!finished?<><div className="exam-progress"><span>Вопрос {index+1} из {lessons.length}</span><b>Время: {Math.floor(timeLeft/60)}:{String(timeLeft%60).padStart(2,'0')}</b><div className="bar"><span style={{width:((index+1)/lessons.length*100)+'%'}}/></div></div><section className="studysection quizsection"><small className="tag">УРОК {lesson.n} · {lesson.title}</small><h2>{lesson.question}</h2><div className="quizoptions">{lesson.options.map((o,i)=><button key={i} className={answers[index]===i?'chosen':''} onClick={()=>setAnswers(a=>({...a,[index]:i}))}>{String.fromCharCode(65+i)}. {o}</button>)}</div><div className="actions"><button className="btn pale" disabled={index===0} onClick={()=>setIndex(x=>x-1)}>Назад</button><button className="btn dark" disabled={answers[index]===undefined} onClick={()=>index===lessons.length-1?setFinished(true):setIndex(x=>x+1)}>{index===lessons.length-1?'Завершить экзамен':'Следующий вопрос'}</button></div></section></>:<section className="studysection exam-result"><Trophy/><h2>Результат: {score} из {lessons.length}</h2><p>{Math.round(score/lessons.length*100)}% правильных ответов. {score>=24?'Отличное знание материала!':score>=15?'Хорошая основа. Повтори вопросы с ошибками.':'Повтори уроки и попробуй снова.'}</p><div className="mistake-review">{lessons.map((l,i)=>answers[i]!==l.answer&&<div key={l.id}><b>Урок {l.n}: {l.question}</b><span>Правильный ответ: {l.options[l.answer]}</span><small>{l.grammar}</small></div>)}</div><button className="btn dark" onClick={reset}><RotateCcw/> Пройти ещё раз</button></section>}</Panel>
 }
 function Builder(){
  const [index,setIndex]=useState(0),[chosen,setChosen]=useState([]),[checked,setChecked]=useState(false);const phrase=phrases[index];
@@ -60,6 +61,22 @@ function Radicals(){
  return <Panel eyebrow="СТРОЕНИЕ ИЕРОГЛИФОВ" title={<>Ключи и <em>компоненты.</em></>}>
  <p className="intro">Ключи помогают замечать смысловые группы и запоминать строение иероглифов. Это подсказки, а не универсальное правило значения.</p><div className="dictionary-search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти ключ или значение…"/></div><div className="radical-grid">{found.map(([char,meaning,group,strokes])=><div className="radical-card" key={char}><b>{char}</b><strong>{meaning}</strong><span>{group}</span><small>Обычно {strokes} черты</small></div>)}</div><p className="smallnote">Список содержит распространённые ключи для начального уровня; количество черт может зависеть от формы компонента в конкретном иероглифе.</p></Panel>
 }
+
+const scenarios=[
+ {name:'Знакомство',lines:[['你好！','Nǐ hǎo!','Привет!'],['我叫安娜。','Wǒ jiào Ānnà.','Меня зовут Анна.'],['很高兴认识你。','Hěn gāoxìng rènshi nǐ.','Очень приятно познакомиться.']]},
+ {name:'В кафе',lines:[['你想喝什么？','Nǐ xiǎng hē shénme?','Что ты хочешь выпить?'],['请给我一杯茶。','Qǐng gěi wǒ yì bēi chá.','Чашку чая, пожалуйста.'],['多少钱？','Duōshao qián?','Сколько стоит?']]},
+ {name:'В магазине',lines:[['这个多少钱？','Zhège duōshao qián?','Сколько это стоит?'],['我想买这个。','Wǒ xiǎng mǎi zhège.','Я хочу купить это.'],['可以便宜一点儿吗？','Kěyǐ piányi yìdiǎnr ma?','Можно немного дешевле?']]},
+ {name:'Как пройти',lines:[['请问，图书馆在哪儿？','Qǐngwèn, túshūguǎn zài nǎr?','Скажите, где библиотека?'],['一直走，然后向右拐。','Yìzhí zǒu, ránhòu xiàng yòu guǎi.','Идите прямо, затем поверните направо.'],['谢谢你！','Xièxie nǐ!','Спасибо!']]},
+ {name:'В университете',lines:[['你学什么？','Nǐ xué shénme?','Что ты изучаешь?'],['我学习汉语。','Wǒ xuéxí Hànyǔ.','Я изучаю китайский.'],['你每天学习多长时间？','Nǐ měitiān xuéxí duō cháng shíjiān?','Как долго ты занимаешься каждый день?']]}
+];
+function Situations({speak}){
+ const [active,setActive]=useState(0);const [showPy,setShowPy]=useState(true);
+ return <Panel eyebrow="КИТАЙСКИЙ В РЕАЛЬНОЙ ЖИЗНИ" title={<>Разговорные <em>ситуации.</em></>}>
+ <div className="scenario-tabs">{scenarios.map((s,i)=><button className={active===i?'active':''} key={s.name} onClick={()=>setActive(i)}>{s.name}</button>)}</div>
+ <section className="studysection"><h2>{scenarios[active].name}</h2><p>Полезные фразы для короткого диалога. Слушай каждую реплику и повторяй вслух.</p>{scenarios[active].lines.map(([cn,py,ru],i)=><div className="scenario-line" key={cn}><div><b>{cn}</b>{showPy&&<span>{py}</span>}<small>{ru}</small></div><button className="btn pale" onClick={()=>speak(cn)}><Play/> Слушать</button></div>)}<label className="check"><input type="checkbox" checked={showPy} onChange={e=>setShowPy(e.target.checked)}/> Показывать пиньинь</label></section>
+ </Panel>
+}
+
 export function ExtraPage({page,lessons,completed,favorites,reviewCards,completionDates,speak,onGo}){
  if(page==='dashboard')return <Dashboard lessons={lessons} completed={completed} favorites={favorites} reviewCards={reviewCards} completionDates={completionDates} onGo={onGo}/>;
  if(page==='exam')return <Exam lessons={lessons}/>;
@@ -68,5 +85,6 @@ export function ExtraPage({page,lessons,completed,favorites,reviewCards,completi
  if(page==='speaking')return <Speaking speak={speak}/>;
  if(page==='dictionary')return <Dictionary lessons={lessons} speak={speak} favorites={favorites}/>;
  if(page==='radicals')return <Radicals/>;
+ if(page==='situations')return <Situations speak={speak}/>;
  return null;
 }
