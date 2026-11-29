@@ -194,7 +194,7 @@ function Tutor({user}){
     <textarea value={draft} onChange={ev=>setDraft(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();send();}}} maxLength={1000} rows={2} placeholder="Напиши по-китайски или по-русски…"/>
     <button className="btn dark" disabled={busy||!draft.trim()} aria-label="Отправить сообщение"><Send size={17}/> Отправить</button>
    </form>
-   <p className="tutor-footnote">Лимит: 20 сообщений в сутки на аккаунт, пауза 5 секунд между запросами. {remainingToday===null?'Остаток на сегодня появится после первого сообщения.':`Осталось сегодня: ${remainingToday} из 20.`} Не вводи личные данные или пароли. Ответы ИИ могут содержать ошибки.</p>
+   <p className="tutor-footnote">Лимит: 5 сообщений в сутки на аккаунт и 10 на весь сайт, пауза 5 секунд между запросами. {remainingToday===null?'Остаток на сегодня появится после первого сообщения.':`Осталось сегодня: ${remainingToday} из 5.`} Не вводи личные данные или пароли. Ответы ИИ могут содержать ошибки.</p>
   </section>
  </Panel>;
 }
