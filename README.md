@@ -8,7 +8,11 @@ Russian-language beginner Chinese study platform aligned with the public table o
 - 30 lessons in the order of the book's public contents.
 - Original beginner dialogues with Russian translations, pinyin, vocabulary, short grammar notes, and a self-check question.
 - Mandarin pronunciation through the browser's built-in speech synthesis.
-- Vocabulary flashcards.
+- Vocabulary flashcards and a searchable course dictionary.
+- Personal dashboard with lesson statistics, saved vocabulary, activity streak from completed lessons, and achievement milestones.
+- 30-question course exam using the lesson self-check bank.
+- Sentence-order builder, listening comprehension, and Chinese pronunciation recording for self-comparison.
+- Introductory radical/component reference.
 - Sign-up and sign-in with Supabase Auth.
 - Per-account lesson completion and favorites.
 - Spaced-repetition review queue with four ratings (again, hard, good, easy).
@@ -20,7 +24,7 @@ The lesson sequence follows the publicly listed contents of the referenced book.
 
 ## Current scope and known limitations
 
-This is a first complete course draft, not a replacement for the textbook. Each lesson currently has one self-check question rather than a full exam bank. Russian translations and explanations should be reviewed by a qualified Chinese teacher before being used as formal curriculum. Speech quality and available voices depend on the visitor's browser and operating system. There is no official recorded audio.
+This is a first complete course draft, not a replacement for the textbook. The 30-question exam reuses the lesson self-check questions; it is a course review, not an independently authored standardized HSK exam. Russian translations and explanations should be reviewed by a qualified Chinese teacher before being used as formal curriculum. Speech quality and available voices depend on the visitor's browser and operating system. Pronunciation practice records locally in the current browser session and does not provide automatic tone scoring. Listening tasks use browser speech synthesis rather than studio recordings. The dictionary and radical reference are limited to course vocabulary and a starter list. There is no official recorded audio.
 
 The sign-in gate is a user-interface flow; lesson content is bundled in the public frontend and should not be treated as confidential or DRM-protected. Supabase RLS isolates personal progress data between accounts.
 
