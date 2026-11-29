@@ -280,3 +280,8 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 .app:has(.primary-nav) main{padding-bottom:115px}
 @media(min-width:801px){.top .nav{right:max(28px,calc((100vw - 1120px)/2))}}
 @media(max-width:560px){.top .nav{top:68px;left:auto;right:12px;width:min(290px,calc(100vw - 24px));padding:10px}.primary-nav{bottom:max(10px,env(safe-area-inset-bottom));width:calc(100% - 20px);gap:4px;padding:6px}.primary-nav button{flex-basis:104px;padding:9px 10px;font-size:11px}.app:has(.primary-nav) main{padding-bottom:105px}}
+
+
+/* Disable page text selection while keeping form fields editable. */
+.app, .app * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
+.app input, .app textarea, .app [contenteditable="true"] { -webkit-user-select: text !important; user-select: text !important; }
