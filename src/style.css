@@ -346,3 +346,14 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 @keyframes flash-content-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(hover:none){.flash:hover{transform:none;box-shadow:0 20px 55px #2833210c}}
 @media(prefers-reduced-motion:reduce){.flash,.flash.is-flipped,.flashhanzi,.flashru{animation:none!important;transition:none!important}}
+
+
+/* Android app download panels */
+.app-download{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px;margin-top:54px;padding:30px;border:1px solid var(--line,#e5e5dc);border-radius:22px;background:linear-gradient(135deg,#f3f5ed,#fbf8f2);box-shadow:0 12px 35px rgba(35,48,31,.06)}
+.app-download-mark{width:62px;height:62px;display:grid;place-items:center;border-radius:18px;background:#344333;color:#fff;font-family:serif;font-size:32px}
+.app-download-copy h2{margin:5px 0 8px;font-size:clamp(23px,3vw,32px);line-height:1.12}
+.app-download-copy h2 em{font-family:Georgia,serif;font-weight:400;color:#718a70}
+.app-download-copy p{margin:0;color:#697064;line-height:1.6;max-width:600px}
+.app-download>small{grid-column:2/4;color:#7a8075;font-size:12px}
+.dashboard-download{margin-top:34px}
+@media(max-width:680px){.app-download{grid-template-columns:auto 1fr;padding:22px;gap:16px}.app-download-mark{width:52px;height:52px}.app-download>.btn{grid-column:1/-1;justify-content:center}.app-download>small{grid-column:1/-1}}
