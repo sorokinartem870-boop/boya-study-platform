@@ -357,3 +357,21 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 .app-download>small{grid-column:2/4;color:#7a8075;font-size:12px}
 .dashboard-download{margin-top:34px}
 @media(max-width:680px){.app-download{grid-template-columns:auto 1fr;padding:22px;gap:16px}.app-download-mark{width:52px;height:52px}.app-download>.btn{grid-column:1/-1;justify-content:center}.app-download>small{grid-column:1/-1}}
+
+
+/* Native Android welcome screen */
+.native-entry{min-height:100svh;display:grid;place-items:center;padding:28px 20px;background:radial-gradient(circle at 50% 20%,#e9eee4 0,#f7f7f3 52%,#f2eee5 100%);color:#293629}
+.native-entry-card{width:min(100%,420px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:42px 28px;border:1px solid #e1e5da;border-radius:28px;background:#fffefa;box-shadow:0 24px 70px #26332212}
+.native-entry-mark{width:76px;height:76px;display:grid;place-items:center;border-radius:23px;background:#344333;color:#fff;font-family:Georgia,serif;font-size:43px;box-shadow:0 10px 24px #34433325}
+.native-entry-brand{margin-top:16px;font-size:24px;font-weight:750;letter-spacing:-1.5px}
+.native-entry-brand span{color:#718a70}
+.native-entry-chinese{margin-top:34px;color:#718a70;font-family:Georgia,serif;font-size:30px}
+.native-entry-card h1{margin:8px 0 10px;font-size:29px;letter-spacing:-1px}
+.native-entry-card p{max-width:310px;margin:0;color:#72796e;line-height:1.65;font-size:14px}
+.native-entry-button{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:30px;padding:17px 20px;border:0;border-radius:14px;background:#344333;color:white;font:inherit;font-weight:650;font-size:15px;cursor:pointer;transition:transform .2s,background .2s}
+.native-entry-button:active{transform:scale(.98);background:#263326}
+.native-entry-card>small{margin-top:17px;color:#8a9084;font-size:11px}
+.native-entry-spinner{width:42px;height:42px;margin:38px 0 20px;border:3px solid #e2e8de;border-top-color:#718a70;border-radius:50%;animation:native-entry-spin .8s linear infinite}
+.native-entry-spinner+h1{font-size:22px}
+@keyframes native-entry-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.native-entry-spinner{animation:none}}
