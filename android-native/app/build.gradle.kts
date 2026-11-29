@@ -22,6 +22,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "androidx.lifecycle") useVersion("2.9.2")
+    }
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.08.01"))
     implementation("androidx.activity:activity-compose:1.10.1")
