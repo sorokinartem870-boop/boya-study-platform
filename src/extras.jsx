@@ -153,19 +153,21 @@ function Situations({speak,activeSpeech}){
 
 function Tutor({user}){
  const [messages,setMessages]=useState([{role:'assistant',content:'你好！ Привет! Я твой ИИ-репетитор китайского. Напиши, что хочешь потренировать, или просто начни разговор. Я буду подстраиваться под твой уровень и объяснять ошибки по-русски.'}]);
- const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[remainingToday,setRemainingToday]=useState(null);
  const [level,setLevel]=useState('Начальный (HSK 1–2)'),[style,setStyle]=useState('Смешанный: китайский + русский');
  const endRef=useRef(null);
  useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth',block:'end'})},[messages,busy]);
  const send=async()=>{
   const text=draft.trim();if(!text||busy)return;
-  if(text.length>1200){setError('Сообщение слишком длинное. Максимум 1200 символов.');return;}
+  if(text.length>1000){setError('Сообщение слишком длинное. Максимум 1 000 символов.');return;}
   const next=[...messages,{role:'user',content:text}];setMessages(next);setDraft('');setBusy(true);setError('');
   try{
    const history=next.slice(-13).map(m=>({role:m.role,content:m.content}));
    const {data,error:invokeError}=await supabase.functions.invoke('chinese-tutor',{body:{messages:history,level,style}});
    if(invokeError)throw invokeError;
-   if(!data?.reply)throw new Error(data?.error||'Помощник не прислал ответ. Попробуй ещё раз.');
+   if(data?.remainingToday!==undefined)setRemainingToday(data.remainingToday);
+   if(data?.error)throw new Error(data.error);
+   if(!data?.reply)throw new Error('Помощник не прислал ответ. Попробуй ещё раз.');
    setMessages(prev=>[...prev,{role:'assistant',content:data.reply}]);
   }catch(err){
    const msg=err?.message||'Не удалось связаться с помощником.';
@@ -189,10 +191,10 @@ function Tutor({user}){
    </div>
    {error&&<div className="tutor-error">{error}</div>}
    <form className="tutor-compose" onSubmit={ev=>{ev.preventDefault();send()}}>
-    <textarea value={draft} onChange={ev=>setDraft(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();send();}}} maxLength={1200} rows={2} placeholder="Напиши по-китайски или по-русски…"/>
+    <textarea value={draft} onChange={ev=>setDraft(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();send();}}} maxLength={1000} rows={2} placeholder="Напиши по-китайски или по-русски…"/>
     <button className="btn dark" disabled={busy||!draft.trim()} aria-label="Отправить сообщение"><Send size={17}/> Отправить</button>
    </form>
-   <p className="tutor-footnote">Не вводи личные данные, пароли или другую конфиденциальную информацию. Ответы ИИ могут содержать ошибки — важные правила сверяй с уроками.</p>
+   <p className="tutor-footnote">Лимит: 20 сообщений в сутки на аккаунт, пауза 5 секунд между запросами. {remainingToday===null?'Остаток на сегодня появится после первого сообщения.':`Осталось сегодня: ${remainingToday} из 20.`} Не вводи личные данные или пароли. Ответы ИИ могут содержать ошибки.</p>
   </section>
  </Panel>;
 }
