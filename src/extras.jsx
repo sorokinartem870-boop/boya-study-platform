@@ -45,15 +45,30 @@ function Listening({lessons,speak,activeSpeech}){
  <section className="studysection"><p>Сначала прослушай реплику, не читая китайский текст. Затем выбери перевод.</p><div className="listen-card"><Headphones/><span>Реплика из урока {item.lesson}</span><button className="btn dark" onClick={()=>speak(item.cn)}>{activeSpeech===item.cn?<Pause/>:<Play/>} {activeSpeech===item.cn?'Пауза':'Прослушать'}</button></div><div className="quizoptions">{options.map((o,i)=><button key={i} className={choice===i?'chosen':''} onClick={()=>{setChoice(i);setChecked(false)}}>{String.fromCharCode(65+i)}. {o}</button>)}</div><div className="actions"><button className="btn pale" disabled={choice<0} onClick={()=>setChecked(true)}>Проверить перевод</button><button className="btn dark" onClick={next}>Следующая реплика</button></div>{checked&&<p className={choice===correct?'quizgood':'quizbad'}>{choice===correct?'Правильно!':'Пока неверно.'} Китайский текст: {item.cn}</p>}</section></Panel>
 }
 const tonePractice=[
- {char:'你',py:'nǐ',tone:3,number:'3',name:'Третий — низкий',hint:'Начни низко, слегка опусти голос и мягко подними в конце.'},
- {char:'好',py:'hǎo',tone:3,number:'3',name:'Третий — низкий',hint:'В изолированном слоге голос обычно опускается и затем поднимается.'},
- {char:'很',py:'hěn',tone:3,number:'3',name:'Третий — низкий',hint:'Сохрани низкую часть тона; не обязательно делать сильный подъём.'},
- {char:'人',py:'rén',tone:2,number:'2',name:'Второй — восходящий',hint:'Начни на средней высоте и плавно подними голос.'},
- {char:'高',py:'gāo',tone:1,number:'1',name:'Первый — ровный',hint:'Держи голос ровно и достаточно высоко.'},
- {char:'兴',py:'xìng',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Начни выше и уверенно опусти голос.'},
- {char:'认',py:'rèn',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Сделай отчётливое падение высоты голоса.'},
- {char:'识',py:'shi',tone:5,number:'нейтр.',name:'Нейтральный',hint:'Произнеси коротко и легко, без сильного ударения.'},
- {char:'你',py:'nǐ',tone:3,number:'3',name:'Третий — низкий',hint:'Начни низко, слегка опусти голос и мягко подними в конце.'}
+ {char:'妈',py:'mā',tone:1,number:'1',name:'Первый — ровный',hint:'Держи голос ровно и достаточно высоко.'},
+ {char:'高',py:'gāo',tone:1,number:'1',name:'Первый — ровный',hint:'Не опускай и не поднимай голос в середине слога.'},
+ {char:'天',py:'tiān',tone:1,number:'1',name:'Первый — ровный',hint:'Протяни слог на одной высоте.'},
+ {char:'书',py:'shū',tone:1,number:'1',name:'Первый — ровный',hint:'Сохраняй ровное звучание.'},
+ {char:'他',py:'tā',tone:1,number:'1',name:'Первый — ровный',hint:'Голос остаётся на одной высоте.'},
+ {char:'猫',py:'māo',tone:1,number:'1',name:'Первый — ровный',hint:'Не делай заметного подъёма или падения.'},
+ {char:'来',py:'lái',tone:2,number:'2',name:'Второй — восходящий',hint:'Начни на средней высоте и плавно подними голос.'},
+ {char:'人',py:'rén',tone:2,number:'2',name:'Второй — восходящий',hint:'Подними голос к концу слога.'},
+ {char:'学',py:'xué',tone:2,number:'2',name:'Второй — восходящий',hint:'Сделай отчётливое движение вверх.'},
+ {char:'明',py:'míng',tone:2,number:'2',name:'Второй — восходящий',hint:'Начни не слишком высоко и закончи выше.'},
+ {char:'国',py:'guó',tone:2,number:'2',name:'Второй — восходящий',hint:'Плавно подними высоту голоса.'},
+ {char:'茶',py:'chá',tone:2,number:'2',name:'Второй — восходящий',hint:'Слушай, как голос поднимается к концу.'},
+ {char:'你',py:'nǐ',tone:3,number:'3',name:'Третий — низкий',hint:'Опусти голос в низкую часть; в отдельном слоге возможен подъём в конце.'},
+ {char:'好',py:'hǎo',tone:3,number:'3',name:'Третий — низкий',hint:'Начни с низкого звучания и мягко подними в конце.'},
+ {char:'我',py:'wǒ',tone:3,number:'3',name:'Третий — низкий',hint:'Не делай тон слишком резким: главное — низкая часть.'},
+ {char:'很',py:'hěn',tone:3,number:'3',name:'Третий — низкий',hint:'Сохрани низкую часть тона.'},
+ {char:'水',py:'shuǐ',tone:3,number:'3',name:'Третий — низкий',hint:'Голос сначала опускается, затем может немного подняться.'},
+ {char:'买',py:'mǎi',tone:3,number:'3',name:'Третий — низкий',hint:'Не торопись; дай тону прозвучать низко.'},
+ {char:'是',py:'shì',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Начни выше и быстро опусти голос.'},
+ {char:'去',py:'qù',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Сделай короткое и уверенное падение.'},
+ {char:'看',py:'kàn',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Голос резко движется сверху вниз.'},
+ {char:'大',py:'dà',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Начни высоко и закончи заметно ниже.'},
+ {char:'谢',py:'xiè',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Не растягивай слог; сохрани ясное падение.'},
+ {char:'不',py:'bù',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Произнеси кратко с падением высоты.'}
 ];
 function pitchAt(data,sampleRate){
  let mean=0;for(let i=0;i<data.length;i++)mean+=data[i];mean/=data.length;
@@ -112,9 +127,9 @@ function Speaking({speak,activeSpeech}){
  const score=result?.score;
  return <Panel eyebrow="ПРАКТИКА РЕЧИ · АНАЛИЗ ТОНА" title={<>Проверь своё <em>произношение.</em></>}>
  <section className="studysection">
-  <p>Выбери слог, послушай образец и произнеси его отдельно. Тренажёр измерит движение высоты голоса прямо в браузере.</p>
+  <p>Здесь 24 иероглифа для тренировки четырёх основных тонов. Выбери любой, послушай медленный образец и повтори его отдельно. Тренажёр измерит движение высоты голоса прямо в браузере.</p>
   <div className="tone-picker">{tonePractice.map((t,i)=><button key={i} className={selected===i?'active':''} onClick={()=>{if(recording)return;setSelected(i);setResult(null);setUrl('')}}><b>{t.char}</b><span>{t.py}</span></button>)}</div>
-  <div className="tone-target"><div className="tone-char">{target.char}</div><div><b>{target.py}</b><span>{target.name}</span><small>{target.hint}</small></div><button className="btn pale" onClick={()=>speak(target.char)}>{activeSpeech===target.char?<Pause/>:<Play/>} {activeSpeech===target.char?'Пауза':'Образец'}</button></div>
+  <div className="tone-target"><div className="tone-char">{target.char}</div><div><b>{target.py}</b><span>{target.name}</span><small>{target.hint}</small></div><button className="btn pale" onClick={()=>speak(target.char,0.52)}>{activeSpeech===target.char?<Pause/>:<Play/>} {activeSpeech===target.char?'Пауза':'Медленный образец'}</button></div>
   <div className="tone-actions">{!recording?<button className="btn dark" onClick={start}><Mic/> {result?'Записать ещё раз':'Начать запись'}</button>:<button className="btn pale" onClick={stop}><Square/> Завершить и оценить</button>}</div>
   {error&&<p className="quizbad">{error}</p>}
   {result&&<div className="tone-result"><div className="tone-score"><b>{score===null?'—':score}</b><span>{score===null?'': '/ 100'}</span></div><div><b>{result.label}</b><p>{result.detail}</p>{result.contour&&<small>Средняя высота в начале / середине / конце: {result.contour.join(' · ')} Гц</small>}</div></div>}
