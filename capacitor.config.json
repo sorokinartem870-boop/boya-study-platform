@@ -1,0 +1,6 @@
+{
+  "appId": "ru.boyastudy.app",
+  "appName": "Boya Study",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
