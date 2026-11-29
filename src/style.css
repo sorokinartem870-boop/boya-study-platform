@@ -250,3 +250,11 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 .tutor-compose .btn{min-height:48px;white-space:nowrap}
 .tutor-footnote{margin:0;padding:0 16px 14px;color:#999e93;font-size:10px;line-height:1.5}
 @media(max-width:560px){.tutor-controls{align-items:stretch}.tutor-controls label,.tutor-controls select{width:100%}.tutor-reset{align-self:flex-start}.tutor-compose{align-items:stretch;flex-direction:column}.tutor-compose .btn{align-self:flex-end}.tutor-messages{height:52vh;padding:12px}.tutor-bubble{max-width:90%}}
+
+
+/* Floating AI tutor shortcut available across public, auth and study pages */
+.ai-float{position:fixed;z-index:1000;right:24px;bottom:24px;width:66px;height:66px;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:linear-gradient(145deg,#3185f5,#1554c8);color:#fff;box-shadow:0 8px 26px #1456c866,0 0 0 5px #3185f51c;cursor:pointer;transition:transform .2s,box-shadow .2s;animation:aiGlow 2.8s ease-in-out infinite}
+.ai-float svg{width:25px;height:25px;stroke-width:2.2}.ai-float span{font:800 9px/1 'DM Sans',sans-serif;letter-spacing:1.2px;margin-top:1px}.ai-float:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 12px 32px #1456c880,0 0 0 7px #3185f528}.ai-float:focus-visible{outline:3px solid #90bfff;outline-offset:4px}
+@keyframes aiGlow{0%,100%{box-shadow:0 8px 26px #1456c866,0 0 0 4px #3185f51c}50%{box-shadow:0 10px 30px #1456c888,0 0 0 9px #3185f526}}
+@media(max-width:560px){.ai-float{width:58px;height:58px;right:16px;bottom:16px}.ai-float svg{width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){.ai-float{animation:none}}
