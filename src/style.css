@@ -410,3 +410,5 @@ body.native-app .btn{min-height:44px;border-radius:13px}
 body.native-app .dark{background:#304532}
 body.native-app .auth-page,body.native-app .auth-card{border-radius:22px}
 @media(min-width:700px){body.native-app .lessonGrid{grid-template-columns:repeat(2,minmax(0,1fr))}body.native-app .hero{grid-template-columns:1fr 1fr}}
+
+.primary-nav .native-home-tab{display:none}body.native-app .primary-nav .native-home-tab{display:flex}
