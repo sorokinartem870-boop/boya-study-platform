@@ -63,7 +63,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="android-v${{ github.run_number }}"
-          gh release create "$TAG" "android/app/build/outputs/apk/debug/app-debug.apk#Boya-Study.apk" \
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/Boya-Study.apk
+          gh release create "$TAG" "android/app/build/outputs/apk/debug/Boya-Study.apk" \
             --title "Boya Study Android ${{ github.run_number }}" \
             --notes "Установочный APK Boya Study для Android." \
             --latest
