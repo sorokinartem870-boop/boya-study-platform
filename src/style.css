@@ -502,3 +502,40 @@ body.native-app .content{padding-top:25px}
 body.native-app .lessonlist{gap:10px}
 body.native-app .lessonpage,.native-app .extra-page{padding-bottom:25px}
 @media(min-width:700px){body.native-app .native-screen{width:min(100% - 48px,680px)}}
+
+
+/* Native app authentication: login/register is the first screen */
+body.native-app .native-auth-loading{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f5f6ef;color:#40583d;font-family:Manrope,sans-serif}
+body.native-app .native-auth-loading .native-entry-spinner{width:34px;height:34px;border:3px solid #dfe8d9;border-top-color:#54764d;border-radius:50%;animation:native-spin .8s linear infinite}
+body.native-app .native-auth-loading b{font-size:16px}
+body.native-app .native-auth-loading span{font-size:12px;color:#899483}
+body.native-app .native-auth-loading~.app .native-app-header{display:none}
+body.native-app .native-auth{width:min(100% - 34px,520px);min-height:calc(100dvh - 74px);padding:30px 0 42px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+body.native-app .native-auth .authcopy{padding:0 3px}
+body.native-app .native-auth .authcopy .eyebrow{font-size:9px;letter-spacing:1.6px;color:#82917d}
+body.native-app .native-auth .authcopy h1{font:700 clamp(34px,9vw,43px)/1.08 Manrope;letter-spacing:-1.8px;color:#344632;margin:13px 0 10px}
+body.native-app .native-auth .authcopy h1 em{font-family:'Noto Serif SC',serif;color:#718d6c;font-weight:400}
+body.native-app .native-auth .authcopy p{font-size:13px;line-height:1.7;color:#818b7d;max-width:390px}
+body.native-app .native-auth .chinesetext{font:14px 'Noto Serif SC';color:#81957a;letter-spacing:2px}
+body.native-app .native-auth .authbox{width:100%;padding:22px;border:1px solid #e4eadd;border-radius:24px;background:#fff;box-shadow:0 12px 34px #304b3310}
+body.native-app .native-auth .tabs{padding:4px;border-radius:14px;background:#f1f4ed;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+body.native-app .native-auth .tabs button{min-height:42px;border:0;border-radius:11px;background:transparent;color:#7e8979;font-size:13px;font-weight:700}
+body.native-app .native-auth .tabs button.selected{background:#fff;color:#405c3c;box-shadow:0 2px 8px #263b2412}
+body.native-app .native-auth .authbox h2{font:700 22px Manrope;color:#344632;margin:20px 0 6px;letter-spacing:-.6px}
+body.native-app .native-auth .authbox>p{font-size:12px;line-height:1.6;color:#899384;margin:0 0 18px}
+body.native-app .native-auth .authbox form{display:flex;flex-direction:column;gap:13px}
+body.native-app .native-auth .authbox form>label:not(.privacy-consent){font-size:11px;font-weight:700;color:#5d6e58;display:flex;flex-direction:column;gap:7px}
+body.native-app .native-auth .input{min-height:48px;border:1px solid #e4eadd;border-radius:13px;background:#fbfcf9;padding:0 13px;display:flex;align-items:center;gap:10px}
+body.native-app .native-auth .input svg{width:17px;color:#8b9b83}
+body.native-app .native-auth .input input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#354832;font:13px Manrope}
+body.native-app .native-auth .privacy-consent{font-size:10px;line-height:1.5;color:#788473;display:flex;align-items:flex-start;gap:8px}
+body.native-app .native-auth .privacy-consent input{accent-color:#55764e;margin-top:2px}
+body.native-app .native-auth .btn.submit{width:100%;min-height:49px;border:0;border-radius:14px;background:#405d3c;color:#fff;box-shadow:none;font-size:13px;font-weight:700}
+body.native-app .native-auth .btn.submit:disabled{opacity:.65}
+body.native-app .native-auth .smallnote,body.native-app .native-auth .legal,body.native-app .native-auth .demo{font-size:10px;line-height:1.55;color:#8a9484}
+body.native-app .native-auth .demo{margin-top:14px;padding-top:13px;border-top:1px solid #edf0e9;display:flex;align-items:center;gap:7px}
+body.native-app .native-auth .demo svg{flex:none;color:#84977b}
+body.native-app .native-auth .inline-policy{color:#55764e;text-decoration:underline}
+body.native-app .native-auth .authlink{color:#55764e}
+body.native-app:has(.native-auth) .native-app-header,body.native-app:has(.native-auth) .footer{display:none}
+@media(min-width:700px){body.native-app .native-auth{min-height:calc(100dvh - 90px);gap:26px}}
