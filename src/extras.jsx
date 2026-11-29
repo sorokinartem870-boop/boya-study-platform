@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { BookOpen, Trophy, Headphones, Mic, Pause, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star } from 'lucide-react';
+import { BookOpen, Trophy, Headphones, Mic, Pause, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star, Bot, Send, Trash2 } from 'lucide-react';
 import { pinyin } from 'pinyin-pro';
+import { supabase } from './supabase';
 const allWords = lessons => lessons.flatMap(l=>l.vocabulary.map((w,i)=>({...w,id:l.id+'-'+i,lesson:l.n})));
 const phrases=[
 {cn:'我喜欢学习汉语。',py:'Wǒ xǐhuan xuéxí Hànyǔ.',ru:'Мне нравится изучать китайский.',tokens:['我','喜欢','学习','汉语。']},
@@ -149,7 +150,55 @@ function Situations({speak,activeSpeech}){
  </Panel>
 }
 
-export function ExtraPage({page,lessons,completed,favorites,reviewCards,completionDates,speak,activeSpeech,onGo}){
+
+function Tutor({user}){
+ const [messages,setMessages]=useState([{role:'assistant',content:'你好！ Привет! Я твой ИИ-репетитор китайского. Напиши, что хочешь потренировать, или просто начни разговор. Я буду подстраиваться под твой уровень и объяснять ошибки по-русски.'}]);
+ const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [level,setLevel]=useState('Начальный (HSK 1–2)'),[style,setStyle]=useState('Смешанный: китайский + русский');
+ const endRef=useRef(null);
+ useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth',block:'end'})},[messages,busy]);
+ const send=async()=>{
+  const text=draft.trim();if(!text||busy)return;
+  if(text.length>1200){setError('Сообщение слишком длинное. Максимум 1200 символов.');return;}
+  const next=[...messages,{role:'user',content:text}];setMessages(next);setDraft('');setBusy(true);setError('');
+  try{
+   const history=next.slice(-13).map(m=>({role:m.role,content:m.content}));
+   const {data,error:invokeError}=await supabase.functions.invoke('chinese-tutor',{body:{messages:history,level,style}});
+   if(invokeError)throw invokeError;
+   if(!data?.reply)throw new Error(data?.error||'Помощник не прислал ответ. Попробуй ещё раз.');
+   setMessages(prev=>[...prev,{role:'assistant',content:data.reply}]);
+  }catch(err){
+   const msg=err?.message||'Не удалось связаться с помощником.';
+   setError(msg.includes('Function')||msg.includes('fetch')?'Не удалось подключиться к ИИ-помощнику. Проверь настройки функции и API-ключ.':msg);
+  }finally{setBusy(false);}
+ };
+ const reset=()=>{setMessages([{role:'assistant',content:'新对话开始！ Новый разговор начался. Чем займёмся сегодня?'}]);setError('');};
+ return <Panel eyebrow="ИИ-РЕПЕТИТОР · ЖИВОЕ ОБЩЕНИЕ" title={<>Твой личный <em>помощник.</em></>}>
+  <p className="intro">Общайся свободно, задавай вопросы по грамматике и проси разобрать ошибки. Контекст текущего диалога сохраняется, пока открыт этот чат.</p>
+  <div className="tutor-controls">
+   <label>Уровень<select value={level} onChange={ev=>setLevel(ev.target.value)}><option>Начальный (HSK 1–2)</option><option>Средний (HSK 3–4)</option><option>Продвинутый (HSK 5–6)</option><option>Подбери по моим ответам</option></select></label>
+   <label>Стиль общения<select value={style} onChange={ev=>setStyle(ev.target.value)}><option>Смешанный: китайский + русский</option><option>Больше китайского</option><option>Объясняй на русском</option></select></label>
+   <button className="btn pale tutor-reset" onClick={reset} disabled={busy}><Trash2 size={15}/> Новый чат</button>
+  </div>
+  <section className="tutor-shell">
+   <div className="tutor-head"><span className="tutor-avatar"><Bot/></span><div><b>Боя · ИИ-репетитор</b><small>Китайский язык · адаптивный уровень</small></div><span className="tutor-online">AI</span></div>
+   <div className="tutor-messages" aria-live="polite">
+    {messages.map((m,i)=><div className={'tutor-message '+m.role} key={i}><div className="tutor-bubble">{m.content.split('\n').map((line,j)=><React.Fragment key={j}>{line}{j<m.content.split('\n').length-1&&<br/>}</React.Fragment>)}</div></div>)}
+    {busy&&<div className="tutor-message assistant"><div className="tutor-bubble typing">Думаю над ответом…</div></div>}
+    <div ref={endRef}/>
+   </div>
+   {error&&<div className="tutor-error">{error}</div>}
+   <form className="tutor-compose" onSubmit={ev=>{ev.preventDefault();send()}}>
+    <textarea value={draft} onChange={ev=>setDraft(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();send();}}} maxLength={1200} rows={2} placeholder="Напиши по-китайски или по-русски…"/>
+    <button className="btn dark" disabled={busy||!draft.trim()} aria-label="Отправить сообщение"><Send size={17}/> Отправить</button>
+   </form>
+   <p className="tutor-footnote">Не вводи личные данные, пароли или другую конфиденциальную информацию. Ответы ИИ могут содержать ошибки — важные правила сверяй с уроками.</p>
+  </section>
+ </Panel>;
+}
+
+export function ExtraPage({page,lessons,completed,favorites,reviewCards,completionDates,speak,activeSpeech,onGo,user}){
+ if(page==='tutor')return <Tutor user={user}/>;
  if(page==='dashboard')return <Dashboard lessons={lessons} completed={completed} favorites={favorites} reviewCards={reviewCards} completionDates={completionDates} onGo={onGo}/>;
  if(page==='exam')return <Exam lessons={lessons}/>;
  if(page==='builder')return <Builder/>;
