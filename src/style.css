@@ -191,3 +191,14 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 .dictionary-row>div{display:flex;flex-direction:column;gap:2px}.dictionary-row b{font-size:24px}.dictionary-row span,.dictionary-row small{color:#777;font-size:12px}.dictionary-row p{margin:0}.dictionary-row button{border:0;background:#f4f0e8;border-radius:9px;padding:9px;cursor:pointer}
 .radical-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}.radical-card b{font-size:38px;font-weight:500}.radical-card strong{font-size:14px}.radical-card span{font-size:13px;color:#666}
 @media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.radical-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dictionary-row{grid-template-columns:85px 1fr 34px}.dictionary-row small{display:none}.listen-card{align-items:flex-start;flex-direction:column}.learning-nav{overflow-x:auto;flex-wrap:nowrap}.learning-nav button{white-space:nowrap}}
+
+.tone-picker{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tone-picker button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;padding:10px;border:1px solid #e8e4dd;background:#fff;border-radius:12px;cursor:pointer}
+.tone-picker button b{font-size:23px;font-weight:500}.tone-picker button span{font-size:12px;color:#777}
+.tone-picker button.active{border-color:#9c8057;background:#f8f4ec;box-shadow:0 0 0 1px #9c8057}
+.tone-target{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid #e8e4dd;border-radius:16px;background:#faf8f3;margin:18px 0}
+.tone-char{font-size:58px;line-height:1;color:#423a30}.tone-target>div:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}.tone-target>div:nth-child(2)>b{font-size:20px}.tone-target span,.tone-target small{color:#777;font-size:13px}.tone-actions{margin:18px 0}
+.tone-result{display:flex;align-items:center;gap:18px;border:1px solid #e8e4dd;border-radius:14px;padding:16px;margin:18px 0;background:#f8f5ed}
+.tone-score{width:76px;height:76px;flex:none;border-radius:50%;border:5px solid #d6c6a7;display:flex;align-items:baseline;justify-content:center;padding-top:16px}
+.tone-score b{font-size:27px}.tone-score span{font-size:10px}.tone-result p{margin:6px 0;font-size:14px}.tone-result small{color:#777;font-size:12px}
+@media(max-width:650px){.tone-target{align-items:flex-start;flex-wrap:wrap}.tone-target .btn{width:100%;justify-content:center}.tone-result{align-items:flex-start}.tone-score{width:64px;height:64px;padding-top:11px}}

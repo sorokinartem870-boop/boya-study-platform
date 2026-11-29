@@ -44,13 +44,84 @@ function Listening({lessons,speak}){
  return <Panel eyebrow="ПОНИМАНИЕ НА СЛУХ" title={<>Тренируй <em>аудирование.</em></>}>
  <section className="studysection"><p>Сначала прослушай реплику, не читая китайский текст. Затем выбери перевод.</p><div className="listen-card"><Headphones/><span>Реплика из урока {item.lesson}</span><button className="btn dark" onClick={()=>speak(item.cn)}><Play/> Прослушать</button></div><div className="quizoptions">{options.map((o,i)=><button key={i} className={choice===i?'chosen':''} onClick={()=>{setChoice(i);setChecked(false)}}>{String.fromCharCode(65+i)}. {o}</button>)}</div><div className="actions"><button className="btn pale" disabled={choice<0} onClick={()=>setChecked(true)}>Проверить перевод</button><button className="btn dark" onClick={next}>Следующая реплика</button></div>{checked&&<p className={choice===correct?'quizgood':'quizbad'}>{choice===correct?'Правильно!':'Пока неверно.'} Китайский текст: {item.cn}</p>}</section></Panel>
 }
-function Speaking({speak}){
- const [recording,setRecording]=useState(false),[url,setUrl]=useState(''),[error,setError]=useState('');const recorder=useRef(null),chunks=useRef([]);
- const start=async()=>{setError('');try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(stream);recorder.current=mr;chunks.current=[];mr.ondataavailable=e=>{if(e.data.size)chunks.current.push(e.data)};mr.onstop=()=>{const blob=new Blob(chunks.current,{type:mr.mimeType||'audio/webm'});setUrl(URL.createObjectURL(blob));stream.getTracks().forEach(t=>t.stop())};mr.start();setRecording(true)}catch(e){setError('Не удалось получить доступ к микрофону. Проверь разрешение браузера и подключение HTTPS.')}};
- const stop=()=>{recorder.current?.stop();setRecording(false)};
- return <Panel eyebrow="ПРАКТИКА РЕЧИ" title={<>Повторяй и <em>записывай себя.</em></>}>
- <section className="studysection"><p>Прослушай образец, произнеси фразу вслух и запиши свою попытку. Затем сравни записи самостоятельно.</p><div className="listen-card"><div><b>你好，很高兴认识你。</b><small>Nǐ hǎo, hěn gāoxìng rènshi nǐ.</small><span>Привет, очень приятно познакомиться.</span></div><button className="btn dark" onClick={()=>speak('你好，很高兴认识你。')}><Play/> Образец</button></div><div className="record-controls">{!recording?<button className="btn dark" onClick={start}><Mic/> Записать произношение</button>:<button className="btn pale" onClick={stop}><Square/> Остановить запись</button>}{url&&<audio controls src={url}/>}</div>{error&&<p className="quizbad">{error}</p>}<p className="smallnote">Запись остаётся в памяти текущей вкладки и не отправляется на сервер. Автоматическая оценка тонов пока не выполняется: для неё нужен отдельный акустический анализ.</p></section></Panel>
+const tonePractice=[
+ {char:'你',py:'nǐ',tone:3,number:'3',name:'Третий — низкий',hint:'Начни низко, слегка опусти голос и мягко подними в конце.'},
+ {char:'好',py:'hǎo',tone:3,number:'3',name:'Третий — низкий',hint:'В изолированном слоге голос обычно опускается и затем поднимается.'},
+ {char:'很',py:'hěn',tone:3,number:'3',name:'Третий — низкий',hint:'Сохрани низкую часть тона; не обязательно делать сильный подъём.'},
+ {char:'高',py:'gāo',tone:1,number:'1',name:'Первый — ровный',hint:'Держи голос ровно и достаточно высоко.'},
+ {char:'兴',py:'xìng',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Начни выше и уверенно опусти голос.'},
+ {char:'认',py:'rèn',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Сделай отчётливое падение высоты голоса.'},
+ {char:'识',py:'shi',tone:5,number:'нейтр.',name:'Нейтральный',hint:'Произнеси коротко и легко, без сильного ударения.'},
+ {char:'你',py:'nǐ',tone:3,number:'3',name:'Третий — низкий',hint:'Начни низко, слегка опусти голос и мягко подними в конце.'}
+];
+function pitchAt(data,sampleRate){
+ let mean=0;for(let i=0;i<data.length;i++)mean+=data[i];mean/=data.length;
+ const minLag=Math.floor(sampleRate/420),maxLag=Math.min(Math.floor(sampleRate/75),data.length-2);
+ let bestLag=-1,best=-1;
+ for(let lag=minLag;lag<=maxLag;lag++){
+  let corr=0,a=0,b=0;
+  for(let i=0;i<data.length-lag;i++){const x=data[i]-mean,y=data[i+lag]-mean;corr+=x*y;a+=x*x;b+=y*y;}
+  const score=corr/Math.sqrt((a*b)||1);
+  if(score>best){best=score;bestLag=lag;}
+ }
+ if(best<0.58||bestLag<1)return null;
+ return sampleRate/bestLag;
 }
+function median(values){const a=[...values].sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0}
+function scoreTone(frames,tone){
+ const voiced=frames.filter(x=>x!==null&&Number.isFinite(x));
+ if(voiced.length<7)return {score:null,label:'Недостаточно данных',detail:'Попробуй говорить чуть дольше в тихом месте.'};
+ const thirds=[0,1,2].map(k=>median(voiced.slice(Math.floor(k*voiced.length/3),Math.floor((k+1)*voiced.length/3))));
+ const semis=(a,b)=>12*Math.log2(Math.max(1,b)/Math.max(1,a));
+ const rise=semis(thirds[0],thirds[2]),middle=semis(thirds[0],thirds[1]);
+ let score=50,detail='',label='';
+ if(tone===1){const spread=Math.max(...thirds)-Math.min(...thirds);score=Math.max(0,100-spread*5);label=spread<2.5?'Ровный тон получается':'Голос заметно менял высоту';detail='Для первого тона старайся удерживать примерно одну высоту.';}
+ else if(tone===2){score=Math.max(0,Math.min(100,50+rise*12));label=rise>3?'Подъём хорошо слышен':rise>0?'Есть подъём':'Подъём пока не выражен';detail='Во втором тоне высота голоса должна заметно расти.';}
+ else if(tone===4){score=Math.max(0,Math.min(100,50-rise*12));label=rise< -3?'Падение хорошо слышно':rise<0?'Есть падение':'Падение пока не выражено';detail='В четвёртом тоне голос быстро опускается.';}
+ else if(tone===3){const dip=middle< -1.2&&rise>0.5;const low=median(thirds)<median([Math.max(...thirds),Math.max(...thirds),Math.max(...thirds)])*0.99;score=Math.max(0,Math.min(100,45+(dip?35:0)+(low?15:0)+(rise>1?5:0)));label=dip?'Слышен низкий изгиб':low?'Голос держится в нижней части':'Низкая часть тона пока недостаточно заметна';detail='Третий тон часто звучит как низкий тон; в изолированном слоге возможен подъём в конце.';}
+ else {score=voiced.length>=10?75:55;label='Слог распознан по голосовой активности';detail='Нейтральный тон короткий и без сильного ударения. Автоматическая оценка здесь особенно приблизительна.';}
+ return {score:Math.round(score),label,detail,contour:thirds.map(x=>Math.round(x))};
+}
+function Speaking({speak}){
+ const [selected,setSelected]=useState(0),[recording,setRecording]=useState(false),[url,setUrl]=useState(''),[error,setError]=useState(''),[result,setResult]=useState(null),[elapsed,setElapsed]=useState(0);
+ const recorder=useRef(null),chunks=useRef([]),audioCtx=useRef(null),raf=useRef(0),frames=useRef([]),started=useRef(0),streamRef=useRef(null),analyserRef=useRef(null);
+ const target=tonePractice[selected];
+ const stopTracks=()=>{streamRef.current?.getTracks().forEach(t=>t.stop());streamRef.current=null;if(audioCtx.current){audioCtx.current.close().catch(()=>{});audioCtx.current=null;}cancelAnimationFrame(raf.current);};
+ const capture=()=>{
+  const analyser=analyserRef.current;if(!analyser)return;
+  const buffer=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(buffer);
+  frames.current.push({t:performance.now()-started.current,p:pitchAt(buffer,audioCtx.current.sampleRate)});
+  raf.current=requestAnimationFrame(capture);
+ };
+ const start=async()=>{
+  setError('');setResult(null);setUrl('');
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!window.AudioContext){setError('Этот браузер не поддерживает запись или анализ звука. Попробуй актуальный Chrome, Edge или Safari.');return;}
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+   streamRef.current=stream;const ctx=new AudioContext();audioCtx.current=ctx;await ctx.resume();
+   const source=ctx.createMediaStreamSource(stream),analyser=ctx.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=0;source.connect(analyser);analyserRef.current=analyser;
+   const mr=new MediaRecorder(stream);recorder.current=mr;chunks.current=[];frames.current=[];started.current=performance.now();
+   mr.ondataavailable=e=>{if(e.data.size)chunks.current.push(e.data)};
+   mr.onstop=()=>{const blob=new Blob(chunks.current,{type:mr.mimeType||'audio/webm'});setUrl(URL.createObjectURL(blob));const usable=frames.current.filter(f=>f.t>150).map(f=>f.p);setResult(scoreTone(usable,target.tone));setElapsed(Math.round((performance.now()-started.current)/100)/10);stopTracks();};
+   mr.start();setRecording(true);raf.current=requestAnimationFrame(capture);
+  }catch(e){stopTracks();setError('Не удалось включить микрофон. Проверь разрешение браузера и подключение HTTPS.');}
+ };
+ const stop=()=>{if(recorder.current?.state==='recording'){recorder.current.stop();setRecording(false);}};
+ useEffect(()=>()=>{if(recorder.current?.state==='recording')recorder.current.stop();stopTracks();if(url)URL.revokeObjectURL(url)},[]);
+ const score=result?.score;
+ return <Panel eyebrow="ПРАКТИКА РЕЧИ · АНАЛИЗ ТОНА" title={<>Проверь своё <em>произношение.</em></>}>
+ <section className="studysection">
+  <p>Выбери слог, послушай образец и произнеси его отдельно. Тренажёр измерит движение высоты голоса прямо в браузере.</p>
+  <div className="tone-picker">{tonePractice.map((t,i)=><button key={i} className={selected===i?'active':''} onClick={()=>{if(recording)return;setSelected(i);setResult(null);setUrl('')}}><b>{t.char}</b><span>{t.py}</span></button>)}</div>
+  <div className="tone-target"><div className="tone-char">{target.char}</div><div><b>{target.py}</b><span>{target.name}</span><small>{target.hint}</small></div><button className="btn pale" onClick={()=>speak(target.char)}><Play/> Образец</button></div>
+  <div className="tone-actions">{!recording?<button className="btn dark" onClick={start}><Mic/> {result?'Записать ещё раз':'Начать запись'}</button>:<button className="btn pale" onClick={stop}><Square/> Завершить и оценить</button>}</div>
+  {error&&<p className="quizbad">{error}</p>}
+  {result&&<div className="tone-result"><div className="tone-score"><b>{score===null?'—':score}</b><span>{score===null?'': '/ 100'}</span></div><div><b>{result.label}</b><p>{result.detail}</p>{result.contour&&<small>Средняя высота в начале / середине / конце: {result.contour.join(' · ')} Гц</small>}</div></div>}
+  {url&&<div className="record-controls"><span>Твоя запись · {elapsed} с</span><audio controls src={url}/></div>}
+  <p className="smallnote">Анализ выполняется на устройстве: звук не отправляется на сайт. Оценка — ориентир по контуру высоты голоса, а не распознавание речи; шум, музыка, эхо и микрофон могут влиять на результат. Для нейтрального тона оценка особенно условна.</p>
+ </section></Panel>
+}
+
 function Dictionary({lessons,speak,favorites}){
  const [query,setQuery]=useState(''),[onlyFav,setOnlyFav]=useState(false);const list=useMemo(()=>allWords(lessons).filter(w=>(!onlyFav||favorites.includes(w.id))&&(!query||[w.hanzi,w.pinyin,w.meaning].some(x=>x.toLowerCase().includes(query.toLowerCase())))),[lessons,query,onlyFav,favorites]);
  return <Panel eyebrow="ПОИСК ПО КУРСУ" title={<>Словарь <em>китайского.</em></>}>
