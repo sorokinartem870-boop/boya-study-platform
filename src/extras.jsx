@@ -48,6 +48,7 @@ const tonePractice=[
  {char:'你',py:'nǐ',tone:3,number:'3',name:'Третий — низкий',hint:'Начни низко, слегка опусти голос и мягко подними в конце.'},
  {char:'好',py:'hǎo',tone:3,number:'3',name:'Третий — низкий',hint:'В изолированном слоге голос обычно опускается и затем поднимается.'},
  {char:'很',py:'hěn',tone:3,number:'3',name:'Третий — низкий',hint:'Сохрани низкую часть тона; не обязательно делать сильный подъём.'},
+ {char:'人',py:'rén',tone:2,number:'2',name:'Второй — восходящий',hint:'Начни на средней высоте и плавно подними голос.'},
  {char:'高',py:'gāo',tone:1,number:'1',name:'Первый — ровный',hint:'Держи голос ровно и достаточно высоко.'},
  {char:'兴',py:'xìng',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Начни выше и уверенно опусти голос.'},
  {char:'认',py:'rèn',tone:4,number:'4',name:'Четвёртый — падающий',hint:'Сделай отчётливое падение высоты голоса.'},
@@ -107,7 +108,7 @@ function Speaking({speak}){
   }catch(e){stopTracks();setError('Не удалось включить микрофон. Проверь разрешение браузера и подключение HTTPS.');}
  };
  const stop=()=>{if(recorder.current?.state==='recording'){recorder.current.stop();setRecording(false);}};
- useEffect(()=>()=>{if(recorder.current?.state==='recording')recorder.current.stop();stopTracks();if(url)URL.revokeObjectURL(url)},[]);
+ useEffect(()=>()=>{if(recorder.current?.state==='recording')recorder.current.stop();stopTracks()},[]);useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
  const score=result?.score;
  return <Panel eyebrow="ПРАКТИКА РЕЧИ · АНАЛИЗ ТОНА" title={<>Проверь своё <em>произношение.</em></>}>
  <section className="studysection">
