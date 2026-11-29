@@ -40,3 +40,58 @@
 .dialoguepinyin{font-size:13px;letter-spacing:.35px;color:#8a9b80;line-height:1.5}
 .dialoguetrans{font-size:12px;color:#73776e;line-height:1.55}
 @media(max-width:680px){.dialogueline .dialoguetext{padding-right:36px}.dialoguepinyin{font-size:12px}.dialoguetrans{font-size:11px}}
+
+
+/* Visual refresh: gentle motion, richer depth and responsive interactions */
+:root{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7f7f3}
+.app{overflow:hidden}
+.top{box-shadow:0 4px 24px #28332108;transition:box-shadow .25s}
+.top:after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,#b7c8ae,transparent);opacity:.65}
+.brand .mark{transition:transform .35s cubic-bezier(.2,.8,.2,1),background .25s}
+.brand:hover .mark{transform:rotate(-9deg) scale(1.08);background:#d2e1cd}
+.hero>div:first-child{animation:riseIn .8s both}
+.art{animation:riseIn .9s .12s both}
+.paper{animation:paperFloat 6s ease-in-out infinite;box-shadow:0 30px 75px #303a281d}
+.orbit{animation:orbitPulse 8s ease-in-out infinite}
+.o2{animation-delay:-3s}
+.stamp{animation:stampFloat 5s ease-in-out infinite}
+.features>div{transition:transform .25s,color .25s}
+.features>div:hover{transform:translateY(-4px);color:#526f50}
+.lesson{position:relative;overflow:hidden}
+.lesson:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#91a98a;transform:scaleY(0);transform-origin:bottom;transition:transform .25s}
+.lesson:hover:before{transform:scaleY(1)}
+.lesson:hover .larrow{transform:translateX(4px);color:#657f60}
+.larrow{transition:transform .25s,color .25s}
+.btn{box-shadow:0 4px 12px #2530220a}
+.btn:active{transform:translateY(0) scale(.98)}
+.dark{background:linear-gradient(120deg,#252b24,#435440);background-size:150% 100%;transition:background-position .35s,transform .2s,box-shadow .2s}
+.dark:hover{background-position:100% 0;box-shadow:0 8px 20px #354a3230}
+.progress .bar{overflow:hidden}
+.progress .bar>span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#82997a,#b2c4a8);position:relative;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.progress .bar>span:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,#ffffff80,transparent);transform:translateX(-100%);animation:shine 3s infinite}
+.flash{transition:transform .3s,box-shadow .3s}
+.flash:hover{transform:translateY(-4px);box-shadow:0 28px 65px #28332118}
+.flashhanzi{animation:softPop .35s both}
+.studysection{box-shadow:0 10px 35px #28332108;transition:transform .25s,box-shadow .25s}
+.studysection:hover{box-shadow:0 14px 40px #2833210d}
+.quizoptions button{transition:border-color .2s,background .2s,transform .2s}
+.quizoptions button:hover{transform:translateX(3px);border-color:#b9c9b0}
+.authbox{box-shadow:0 22px 65px #29321e0c;animation:riseIn .55s both}
+.input:focus-within{border-color:#9caf94;box-shadow:0 0 0 3px #dfe9da80}
+.notice{animation:noticeIn .25s both}
+.quote{position:relative;overflow:hidden}
+.quote:before,.quote:after{content:"文";position:absolute;font:180px 'Noto Serif SC';color:#ffffff42;pointer-events:none}
+.quote:before{left:5%;top:-35px;transform:rotate(-12deg)}
+.quote:after{right:7%;bottom:-80px;transform:rotate(12deg)}
+.lessonpage,.content{animation:riseIn .45s both}
+@keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes paperFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(-1.5deg)}}
+@keyframes stampFloat{0%,100%{transform:translateY(0) rotate(12deg)}50%{transform:translateY(-7px) rotate(7deg)}}
+@keyframes orbitPulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.035);opacity:1}}
+@keyframes shine{0%,45%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
+@keyframes softPop{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes noticeIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:800px){.paper{animation:paperFloat 7s ease-in-out infinite}.features>div:hover{transform:none}}
+@media(max-width:560px){.top{backdrop-filter:blur(16px)}.quote:before{left:-35px}.quote:after{right:-35px}.lesson:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
