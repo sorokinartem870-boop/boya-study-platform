@@ -53,7 +53,7 @@ test('lesson ids and display numbers stay aligned with the 30-lesson sequence', 
 });
 
 test('dialogue speaker labels alternate and all lines contain Chinese text', () => {
-  const hanzi = /[\\u3400-\\u9fff]/u;
+  const hanzi = /[\u3400-\u9fff]/u;
   for (const lesson of courseLessons) {
     for (const [index, line] of lesson.dialogue.entries()) {
       assert.equal(line.speaker, index % 2 === 0 ? 'A' : 'B',
