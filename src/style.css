@@ -249,3 +249,17 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 @keyframes helpGlow{0%,100%{box-shadow:0 8px 26px #1456c866,0 0 0 4px #3185f51c}50%{box-shadow:0 10px 30px #1456c888,0 0 0 9px #3185f526}}
 @media(max-width:560px){.help-float{width:58px;height:58px;right:16px;bottom:16px}.help-float svg{width:22px;height:22px}.faq-item summary{padding:15px}.faq-item>p{padding:0 15px 15px}}
 @media(prefers-reduced-motion:reduce){.help-float{animation:none}}
+
+
+/* Privacy consent and policy page */
+.privacy-consent{display:flex;align-items:flex-start;gap:10px;margin:17px 0 15px;color:#687164;font-size:12px;line-height:1.65;cursor:pointer}
+.privacy-consent input{flex:none;width:16px;height:16px;margin:2px 0 0;accent-color:#718a70;cursor:pointer}
+.inline-policy{display:inline;padding:0;border:0;background:none;color:#55734f;text-decoration:underline;text-underline-offset:2px;font:inherit;cursor:pointer}
+.inline-policy:hover{color:#2e4d2b}
+.footer-policy{border:0;background:none;color:#81877c;font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.privacy-page{padding-bottom:80px}
+.privacy-document{max-width:900px;margin:28px 0;padding:clamp(20px,4vw,38px);border:1px solid #e8ebe3;border-radius:16px;background:#fff;box-shadow:0 10px 35px #28332108}
+.privacy-document h2{margin:27px 0 9px;color:#394536;font:700 18px/1.4 Manrope,sans-serif}
+.privacy-document p,.privacy-document li{color:#687164;font-size:14px;line-height:1.85}
+.privacy-document ul{padding-left:22px}
+@media(max-width:600px){.privacy-document{padding:19px}.privacy-document p,.privacy-document li{font-size:13px}.privacy-document h2{font-size:16px}}
