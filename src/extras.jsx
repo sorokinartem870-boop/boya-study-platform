@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { BookOpen, Trophy, Headphones, Mic, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star } from 'lucide-react';
+import { BookOpen, Trophy, Headphones, Mic, Pause, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star } from 'lucide-react';
 import { pinyin } from 'pinyin-pro';
 const allWords = lessons => lessons.flatMap(l=>l.vocabulary.map((w,i)=>({...w,id:l.id+'-'+i,lesson:l.n})));
 const phrases=[
@@ -42,7 +42,7 @@ function Listening({lessons,speak,activeSpeech}){
  const options=useMemo(()=>[item.ru,...pool.filter(x=>x.ru!==item.ru).slice((index*3)%Math.max(1,pool.length-3),(index*3)%Math.max(1,pool.length-3)+3).map(x=>x.ru)].sort((a,b)=>a.localeCompare(b,'ru')),[index,item,pool]);const correct=options.indexOf(item.ru);
  const next=()=>{setIndex(x=>(x+1)%pool.length);setChoice(-1);setChecked(false)};
  return <Panel eyebrow="ПОНИМАНИЕ НА СЛУХ" title={<>Тренируй <em>аудирование.</em></>}>
- <section className="studysection"><p>Сначала прослушай реплику, не читая китайский текст. Затем выбери перевод.</p><div className="listen-card"><Headphones/><span>Реплика из урока {item.lesson}</span><button className="btn dark" onClick={()=>speak(item.cn)}>{activeSpeech===item.cn?<Square/>:<Play/>} {activeSpeech===item.cn?'Пауза':'Прослушать'}</button></div><div className="quizoptions">{options.map((o,i)=><button key={i} className={choice===i?'chosen':''} onClick={()=>{setChoice(i);setChecked(false)}}>{String.fromCharCode(65+i)}. {o}</button>)}</div><div className="actions"><button className="btn pale" disabled={choice<0} onClick={()=>setChecked(true)}>Проверить перевод</button><button className="btn dark" onClick={next}>Следующая реплика</button></div>{checked&&<p className={choice===correct?'quizgood':'quizbad'}>{choice===correct?'Правильно!':'Пока неверно.'} Китайский текст: {item.cn}</p>}</section></Panel>
+ <section className="studysection"><p>Сначала прослушай реплику, не читая китайский текст. Затем выбери перевод.</p><div className="listen-card"><Headphones/><span>Реплика из урока {item.lesson}</span><button className="btn dark" onClick={()=>speak(item.cn)}>{activeSpeech===item.cn?<Pause/>:<Play/>} {activeSpeech===item.cn?'Пауза':'Прослушать'}</button></div><div className="quizoptions">{options.map((o,i)=><button key={i} className={choice===i?'chosen':''} onClick={()=>{setChoice(i);setChecked(false)}}>{String.fromCharCode(65+i)}. {o}</button>)}</div><div className="actions"><button className="btn pale" disabled={choice<0} onClick={()=>setChecked(true)}>Проверить перевод</button><button className="btn dark" onClick={next}>Следующая реплика</button></div>{checked&&<p className={choice===correct?'quizgood':'quizbad'}>{choice===correct?'Правильно!':'Пока неверно.'} Китайский текст: {item.cn}</p>}</section></Panel>
 }
 const tonePractice=[
  {char:'你',py:'nǐ',tone:3,number:'3',name:'Третий — низкий',hint:'Начни низко, слегка опусти голос и мягко подними в конце.'},
@@ -114,7 +114,7 @@ function Speaking({speak,activeSpeech}){
  <section className="studysection">
   <p>Выбери слог, послушай образец и произнеси его отдельно. Тренажёр измерит движение высоты голоса прямо в браузере.</p>
   <div className="tone-picker">{tonePractice.map((t,i)=><button key={i} className={selected===i?'active':''} onClick={()=>{if(recording)return;setSelected(i);setResult(null);setUrl('')}}><b>{t.char}</b><span>{t.py}</span></button>)}</div>
-  <div className="tone-target"><div className="tone-char">{target.char}</div><div><b>{target.py}</b><span>{target.name}</span><small>{target.hint}</small></div><button className="btn pale" onClick={()=>speak(target.char)}>{activeSpeech===target.char?<Square/>:<Play/>} {activeSpeech===target.char?'Пауза':'Образец'}</button></div>
+  <div className="tone-target"><div className="tone-char">{target.char}</div><div><b>{target.py}</b><span>{target.name}</span><small>{target.hint}</small></div><button className="btn pale" onClick={()=>speak(target.char)}>{activeSpeech===target.char?<Pause/>:<Play/>} {activeSpeech===target.char?'Пауза':'Образец'}</button></div>
   <div className="tone-actions">{!recording?<button className="btn dark" onClick={start}><Mic/> {result?'Записать ещё раз':'Начать запись'}</button>:<button className="btn pale" onClick={stop}><Square/> Завершить и оценить</button>}</div>
   {error&&<p className="quizbad">{error}</p>}
   {result&&<div className="tone-result"><div className="tone-score"><b>{score===null?'—':score}</b><span>{score===null?'': '/ 100'}</span></div><div><b>{result.label}</b><p>{result.detail}</p>{result.contour&&<small>Средняя высота в начале / середине / конце: {result.contour.join(' · ')} Гц</small>}</div></div>}
@@ -126,7 +126,7 @@ function Speaking({speak,activeSpeech}){
 function Dictionary({lessons,speak,favorites,activeSpeech}){
  const [query,setQuery]=useState(''),[onlyFav,setOnlyFav]=useState(false);const list=useMemo(()=>allWords(lessons).filter(w=>(!onlyFav||favorites.includes(w.id))&&(!query||[w.hanzi,w.pinyin,w.meaning].some(x=>x.toLowerCase().includes(query.toLowerCase())))),[lessons,query,onlyFav,favorites]);
  return <Panel eyebrow="ПОИСК ПО КУРСУ" title={<>Словарь <em>китайского.</em></>}>
- <div className="dictionary-search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Иероглиф, пиньинь или перевод…"/></div><label className="check"><input type="checkbox" checked={onlyFav} onChange={e=>setOnlyFav(e.target.checked)}/> Только избранные</label><p className="smallnote">Найдено: {list.length} слов</p><div className="dictionary-list">{list.slice(0,120).map(w=><div className="dictionary-row" key={w.id}><div><b>{w.hanzi}</b><span>{w.pinyin||pinyin(w.hanzi,{toneType:'symbol'})}</span></div><p>{w.meaning}</p><small>Урок {w.lesson}</small><button aria-label={activeSpeech===w.hanzi?'Пауза':'Озвучить'} onClick={()=>speak(w.hanzi)}>{activeSpeech===w.hanzi?<Square/>:<Play/>}</button></div>)}</div></Panel>
+ <div className="dictionary-search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Иероглиф, пиньинь или перевод…"/></div><label className="check"><input type="checkbox" checked={onlyFav} onChange={e=>setOnlyFav(e.target.checked)}/> Только избранные</label><p className="smallnote">Найдено: {list.length} слов</p><div className="dictionary-list">{list.slice(0,120).map(w=><div className="dictionary-row" key={w.id}><div><b>{w.hanzi}</b><span>{w.pinyin||pinyin(w.hanzi,{toneType:'symbol'})}</span></div><p>{w.meaning}</p><small>Урок {w.lesson}</small><button aria-label={activeSpeech===w.hanzi?'Пауза':'Озвучить'} onClick={()=>speak(w.hanzi)}>{activeSpeech===w.hanzi?<Pause/>:<Play/>}</button></div>)}</div></Panel>
 }
 function Radicals(){
  const [query,setQuery]=useState('');const found=keys.filter(k=>k.join(' ').toLowerCase().includes(query.toLowerCase()));
@@ -145,7 +145,7 @@ function Situations({speak,activeSpeech}){
  const [active,setActive]=useState(0);const [showPy,setShowPy]=useState(true);
  return <Panel eyebrow="КИТАЙСКИЙ В РЕАЛЬНОЙ ЖИЗНИ" title={<>Разговорные <em>ситуации.</em></>}>
  <div className="scenario-tabs">{scenarios.map((s,i)=><button className={active===i?'active':''} key={s.name} onClick={()=>setActive(i)}>{s.name}</button>)}</div>
- <section className="studysection"><h2>{scenarios[active].name}</h2><p>Полезные фразы для короткого диалога. Слушай каждую реплику и повторяй вслух.</p>{scenarios[active].lines.map(([cn,py,ru],i)=><div className="scenario-line" key={cn}><div><b>{cn}</b>{showPy&&<span>{py}</span>}<small>{ru}</small></div><button className="btn pale" onClick={()=>speak(cn)}>{activeSpeech===cn?<Square/>:<Play/>} {activeSpeech===cn?'Пауза':'Слушать'}</button></div>)}<label className="check"><input type="checkbox" checked={showPy} onChange={e=>setShowPy(e.target.checked)}/> Показывать пиньинь</label></section>
+ <section className="studysection"><h2>{scenarios[active].name}</h2><p>Полезные фразы для короткого диалога. Слушай каждую реплику и повторяй вслух.</p>{scenarios[active].lines.map(([cn,py,ru],i)=><div className="scenario-line" key={cn}><div><b>{cn}</b>{showPy&&<span>{py}</span>}<small>{ru}</small></div><button className="btn pale" onClick={()=>speak(cn)}>{activeSpeech===cn?<Pause/>:<Play/>} {activeSpeech===cn?'Пауза':'Слушать'}</button></div>)}<label className="check"><input type="checkbox" checked={showPy} onChange={e=>setShowPy(e.target.checked)}/> Показывать пиньинь</label></section>
  </Panel>
 }
 
