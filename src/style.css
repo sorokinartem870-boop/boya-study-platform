@@ -285,3 +285,10 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 /* Disable page text selection while keeping form fields editable. */
 .app, .app * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
 .app input, .app textarea, .app [contenteditable="true"] { -webkit-user-select: text !important; user-select: text !important; }
+
+
+/* Signed-in navigation lives inside the three-line menu. */
+.account-hamb { display: block; padding: 8px; cursor: pointer; color: var(--ink); }
+.account-menu { display: none; }
+.account-menu.open { display: flex; position: absolute; z-index: 1100; top: 68px; right: 18px; min-width: 220px; padding: 16px; background: #f7f7f3; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px #00000018; flex-direction: column; align-items: stretch; gap: 14px; }
+@media(max-width:560px) { .account-menu.open { top: 68px; left: auto; right: 12px; width: min(280px, calc(100vw - 24px)); } }
