@@ -1,7 +1,6 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { BookOpen, Trophy, Headphones, Mic, Pause, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star, Bot, Send, Trash2 } from 'lucide-react';
+import { BookOpen, Trophy, Headphones, Mic, Pause, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star } from 'lucide-react';
 import { pinyin } from 'pinyin-pro';
-import { supabase } from './supabase';
 const allWords = lessons => lessons.flatMap(l=>l.vocabulary.map((w,i)=>({...w,id:l.id+'-'+i,lesson:l.n})));
 const phrases=[
 {cn:'我喜欢学习汉语。',py:'Wǒ xǐhuan xuéxí Hànyǔ.',ru:'Мне нравится изучать китайский.',tokens:['我','喜欢','学习','汉语。']},
@@ -151,56 +150,34 @@ function Situations({speak,activeSpeech}){
 }
 
 
-function Tutor({user}){
- const [messages,setMessages]=useState([{role:'assistant',content:'你好！ Привет! Я твой ИИ-репетитор китайского. Напиши, что хочешь потренировать, или просто начни разговор. Я буду подстраиваться под твой уровень и объяснять ошибки по-русски.'}]);
- const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[remainingToday,setRemainingToday]=useState(null);
- const [level,setLevel]=useState('Начальный (HSK 1–2)'),[style,setStyle]=useState('Смешанный: китайский + русский');
- const endRef=useRef(null);
- useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth',block:'end'})},[messages,busy]);
- const send=async()=>{
-  const text=draft.trim();if(!text||busy)return;
-  if(text.length>1000){setError('Сообщение слишком длинное. Максимум 1 000 символов.');return;}
-  const next=[...messages,{role:'user',content:text}];setMessages(next);setDraft('');setBusy(true);setError('');
-  try{
-   const history=next.slice(-13).map(m=>({role:m.role,content:m.content}));
-   const {data,error:invokeError}=await supabase.functions.invoke('chinese-tutor',{body:{messages:history,level,style}});
-   if(invokeError)throw invokeError;
-   if(data?.remainingToday!==undefined)setRemainingToday(data.remainingToday);
-   if(data?.error)throw new Error(data.error);
-   if(!data?.reply)throw new Error('Помощник не прислал ответ. Попробуй ещё раз.');
-   setMessages(prev=>[...prev,{role:'assistant',content:data.reply}]);
-  }catch(err){
-   const msg=err?.message||'Не удалось связаться с помощником.';
-   setError(msg.includes('Function')||msg.includes('fetch')?'Не удалось подключиться к ИИ-помощнику. Проверь настройки функции и API-ключ.':msg);
-  }finally{setBusy(false);}
- };
- const reset=()=>{setMessages([{role:'assistant',content:'新对话开始！ Новый разговор начался. Чем займёмся сегодня?'}]);setError('');};
- return <Panel eyebrow="ИИ-РЕПЕТИТОР · ЖИВОЕ ОБЩЕНИЕ" title={<>Твой личный <em>помощник.</em></>}>
-  <p className="intro">Общайся свободно, задавай вопросы по грамматике и проси разобрать ошибки. Контекст текущего диалога сохраняется, пока открыт этот чат.</p>
-  <div className="tutor-controls">
-   <label>Уровень<select value={level} onChange={ev=>setLevel(ev.target.value)}><option>Начальный (HSK 1–2)</option><option>Средний (HSK 3–4)</option><option>Продвинутый (HSK 5–6)</option><option>Подбери по моим ответам</option></select></label>
-   <label>Стиль общения<select value={style} onChange={ev=>setStyle(ev.target.value)}><option>Смешанный: китайский + русский</option><option>Больше китайского</option><option>Объясняй на русском</option></select></label>
-   <button className="btn pale tutor-reset" onClick={reset} disabled={busy}><Trash2 size={15}/> Новый чат</button>
-  </div>
-  <section className="tutor-shell">
-   <div className="tutor-head"><span className="tutor-avatar"><Bot/></span><div><b>Боя · ИИ-репетитор</b><small>Китайский язык · адаптивный уровень</small></div><span className="tutor-online">AI</span></div>
-   <div className="tutor-messages" aria-live="polite">
-    {messages.map((m,i)=><div className={'tutor-message '+m.role} key={i}><div className="tutor-bubble">{m.content.split('\n').map((line,j)=><React.Fragment key={j}>{line}{j<m.content.split('\n').length-1&&<br/>}</React.Fragment>)}</div></div>)}
-    {busy&&<div className="tutor-message assistant"><div className="tutor-bubble typing">Думаю над ответом…</div></div>}
-    <div ref={endRef}/>
-   </div>
-   {error&&<div className="tutor-error">{error}</div>}
-   <form className="tutor-compose" onSubmit={ev=>{ev.preventDefault();send()}}>
-    <textarea value={draft} onChange={ev=>setDraft(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();send();}}} maxLength={1000} rows={2} placeholder="Напиши по-китайски или по-русски…"/>
-    <button className="btn dark" disabled={busy||!draft.trim()} aria-label="Отправить сообщение"><Send size={17}/> Отправить</button>
-   </form>
-   <p className="tutor-footnote">Лимит: 5 сообщений в сутки на аккаунт и 10 на весь сайт, пауза 5 секунд между запросами. {remainingToday===null?'Остаток на сегодня появится после первого сообщения.':`Осталось сегодня: ${remainingToday} из 5.`} Не вводи личные данные или пароли. Ответы ИИ могут содержать ошибки.</p>
-  </section>
+function HelpPage(){
+ const categories=['Все вопросы','Начало работы','Уроки и практика','Аккаунт и прогресс'];
+ const [category,setCategory]=useState('Все вопросы');
+ const questions=[
+  {category:'Начало работы',q:'Что такое Boya Study?',a:'Это учебная платформа для самостоятельного изучения китайского языка: уроки, карточки, словарь, аудирование и упражнения.'},
+  {category:'Начало работы',q:'С чего лучше начать?',a:'Начни с первого урока. В нём есть диалог, пиньинь, перевод, новые слова и задания для самопроверки.'},
+  {category:'Начало работы',q:'Нужно ли платить за занятия?',a:'Основные учебные разделы платформы доступны бесплатно. Для регистрации не требуется указывать платёжные данные.'},
+  {category:'Уроки и практика',q:'Как устроены уроки?',a:'В каждом уроке есть диалог, произношение, перевод, словарь и объяснения. После изучения можно выполнить вопросы для самопроверки.'},
+  {category:'Уроки и практика',q:'Как работают карточки?',a:'Сначала попробуй вспомнить значение иероглифа, затем нажми на карточку, чтобы увидеть перевод и пример.'},
+  {category:'Уроки и практика',q:'Как слушать китайские слова?',a:'Нажми на значок динамика рядом со словом или фразой. Озвучивание создаётся голосом, доступным в браузере или устройстве.'},
+  {category:'Уроки и практика',q:'Что такое интервальное повторение?',a:'Это раздел, который помогает возвращаться к словам через промежутки времени. Оцени, насколько легко вспомнил перевод, и система назначит следующее повторение.'},
+  {category:'Уроки и практика',q:'Экзамен — это официальный HSK?',a:'Нет. Это тренировочный тест по материалам платформы, а не официальный экзамен HSK и не сертификат.'},
+  {category:'Аккаунт и прогресс',q:'Зачем создавать аккаунт?',a:'Аккаунт нужен, чтобы сохранять завершённые уроки, избранные слова и расписание повторений.'},
+  {category:'Аккаунт и прогресс',q:'Сохраняется ли мой прогресс?',a:'Да. После входа прогресс и избранные слова сохраняются в аккаунте и доступны при следующем посещении.'},
+  {category:'Аккаунт и прогресс',q:'Что делать, если не получается войти?',a:'Проверь, что логин введён без лишних пробелов, а пароль — правильно. Если пароль забыт, самостоятельное восстановление пока не настроено: обратись к владельцу платформы.'},
+  {category:'Аккаунт и прогресс',q:'Почему раздел просит войти?',a:'Некоторые разделы доступны только после входа, чтобы платформа могла сохранять твои результаты и прогресс.'}
+ ];
+ const visible=category==='Все вопросы'?questions:questions.filter(item=>item.category===category);
+ return <Panel eyebrow="ЦЕНТР ПОМОЩИ" title={<>Частые <em>вопросы.</em></>}>
+  <p className="intro">Здесь собраны ответы о занятиях, карточках и личном кабинете.</p>
+  <div className="faq-categories">{categories.map(item=><button key={item} className={category===item?'active':''} onClick={()=>setCategory(item)}>{item}</button>)}</div>
+  <div className="faq-list">{visible.map((item,i)=><details className="faq-item" key={item.q} open={i===0&&category==='Все вопросы'}><summary>{item.q}<span>+</span></summary><p>{item.a}</p></details>)}</div>
+  <div className="faq-bottom"><b>Не нашёл ответ?</b><p>Можно вернуться к урокам или открыть нужный раздел через меню сайта.</p><button className="btn dark" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>Наверх ↑</button></div>
  </Panel>;
 }
 
 export function ExtraPage({page,lessons,completed,favorites,reviewCards,completionDates,speak,activeSpeech,onGo,user}){
- if(page==='tutor')return <Tutor user={user}/>;
+ if(page==='help')return <HelpPage/>;
  if(page==='dashboard')return <Dashboard lessons={lessons} completed={completed} favorites={favorites} reviewCards={reviewCards} completionDates={completionDates} onGo={onGo}/>;
  if(page==='exam')return <Exam lessons={lessons}/>;
  if(page==='builder')return <Builder/>;
