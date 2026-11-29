@@ -1,9 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// GitHub Pages project-site URL:
-// https://sorokinartem870-boop.github.io/boya-study-platform/
+// GitHub Pages uses a project subpath; the Android WebView loads bundled assets locally.
 export default defineConfig({
   plugins: [react()],
-  base: '/boya-study-platform/',
+  base: process.env.MOBILE_BUILD === 'true' ? './' : '/boya-study-platform/',
 });
