@@ -346,3 +346,44 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 @keyframes flash-content-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(hover:none){.flash:hover{transform:none;box-shadow:0 20px 55px #2833210c}}
 @media(prefers-reduced-motion:reduce){.flash,.flash.is-flipped,.flashhanzi,.flashru{animation:none!important;transition:none!important}}
+
+
+/* Open, game-like learning path: every lesson remains freely accessible. */
+.lesson-world{padding-top:54px}
+.game-progress{max-width:560px;background:#fff;border:1px solid #e4e9df;border-radius:18px;padding:20px 22px;margin:26px 0 16px;box-shadow:0 10px 28px #26332208}
+.game-progress-top{display:flex;align-items:center;justify-content:space-between}
+.game-progress-top>div:first-child{display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:12px}
+.game-kicker{grid-column:1/-1;font-size:9px;letter-spacing:1.3px;color:#8c9686;font-weight:800}
+.game-progress-top b{font:800 28px Manrope;color:#344a32}
+.game-progress-top small{font-size:11px;color:#92998d}
+.game-progress-icon{width:44px;height:44px;border-radius:14px;background:#eff5e9;color:#83a66d;display:grid;place-items:center}
+.game-track{height:11px;border-radius:20px;background:#edf1e9;overflow:hidden;margin-top:16px}
+.game-track span{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#9bc77c,#68a95c);transition:width .5s ease}
+.game-progress-bottom{display:flex;justify-content:space-between;margin-top:9px;color:#92998d;font-size:10px}
+.game-progress-bottom b{color:#68835f}
+.open-path-note{display:flex;align-items:center;gap:12px;max-width:560px;padding:13px 16px;margin-bottom:32px;border:1px solid #e2ebdc;border-radius:13px;background:#f0f6eb;color:#66845c}
+.open-path-note>span{display:flex;flex:1;flex-direction:column;gap:3px}
+.open-path-note b{font-size:12px;color:#435b3e}
+.open-path-note small{font-size:10px;color:#82917a}
+.lesson-world-groups{display:grid;gap:28px}
+.lesson-world-group{padding:21px;background:#f0f3ec;border:1px solid #e6ebe2;border-radius:20px}
+.world-group-heading{display:flex;align-items:center;gap:13px;margin:0 0 16px}
+.world-group-number{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#dce9d5;color:#58764f;font:800 14px Manrope}
+.world-group-heading>div{display:grid;gap:3px;flex:1}
+.world-group-heading small{font-size:8px;letter-spacing:1.3px;color:#899684;font-weight:800}
+.world-group-heading b{font:700 16px Manrope;color:#354332}
+.world-group-count{font:700 11px Manrope;color:#819078;background:#fff;border-radius:20px;padding:7px 10px}
+.lesson-world-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.game-lesson{position:relative;align-items:center;min-height:116px;padding:16px;border:1px solid #e6ebe2;border-radius:15px;box-shadow:0 3px 10px #293a2206;background:#fff;gap:13px}
+.game-lesson:hover{transform:translateY(-3px);border-color:#cbdcc3;box-shadow:0 12px 24px #293a2210}
+.game-lesson-bubble{width:43px;height:43px;flex:0 0 43px;border-radius:15px;background:#edf3e9;color:#68875e;display:grid;place-items:center;font:800 13px Manrope;transition:transform .25s,background .25s}
+.game-lesson:hover .game-lesson-bubble{transform:scale(1.08) rotate(-5deg);background:#e2eedb}
+.game-lesson.is-completed .game-lesson-bubble{background:#e2f2dc;color:#5a9a50}
+.game-lesson .lessonbody{min-width:0}
+.game-lesson .lessonbody>b{font-size:13px;line-height:1.35;margin:9px 0 5px}
+.game-lesson .cn{font-size:17px}
+.game-lesson .meta{margin-top:10px;gap:3px;flex-wrap:wrap}
+.game-lesson-action{display:flex;align-items:center;gap:4px;align-self:flex-end;white-space:nowrap;color:#7a956e;font-size:9px;font-weight:800}
+.game-lesson-action svg{width:13px}
+@media(max-width:680px){.lesson-world{padding-top:36px}.lesson-world-grid{grid-template-columns:1fr}.lesson-world-group{padding:14px;border-radius:16px}.game-lesson{min-height:104px;padding:13px}.game-progress{padding:17px}.open-path-note{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.game-track span,.game-lesson-bubble{transition:none!important}}
