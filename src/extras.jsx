@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { supabase } from './supabase';
-import { BookOpen, Trophy, Headphones, Mic, Pause, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star, Bot, Send, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Trophy, Headphones, Mic, Pause, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star, Bot, Send, Sparkles } from 'lucide-react';
 import { pinyin } from 'pinyin-pro';
 const allWords = lessons => lessons.flatMap(l=>l.vocabulary.map((w,i)=>({...w,id:l.id+'-'+i,lesson:l.n})));
 const phrases=[
