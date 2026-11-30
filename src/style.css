@@ -384,3 +384,39 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 .dashboard-material small{font-size:12px;line-height:1.45;color:#777}
 @media(max-width:760px){.dashboard-materials{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.dashboard-materials{grid-template-columns:1fr}}
+
+/* Chinese AI tutor */
+.tutor-material{border-color:#d6e2d4!important;background:linear-gradient(135deg,#f3f7f0,#fff)!important}
+.tutor-material svg{color:#668567}
+.tutor-shell{border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;margin-top:22px}
+.tutor-topline{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line);background:#fafbf8}
+.tutor-avatar{width:42px;height:42px;border-radius:13px;background:#e5eee2;color:#557255;display:grid;place-items:center}
+.tutor-topline>div:nth-child(2){display:grid;gap:4px;min-width:0}
+.tutor-topline b{font-size:14px}.tutor-topline small{font-size:11px;color:var(--muted)}
+.tutor-limit{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;color:#557255;background:#edf3e9;border-radius:20px;padding:8px 11px}
+.tutor-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.tutor-settings label{display:grid;gap:7px;font-size:11px;color:var(--muted);font-weight:700}
+.tutor-settings select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);font-size:12px}
+.tutor-chat{min-height:320px;max-height:520px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:13px;background:#fcfcfa}
+.tutor-welcome{margin:auto;max-width:480px;text-align:center;padding:22px 10px;color:var(--ink)}
+.tutor-welcome>svg{color:#789476;width:28px;height:28px;margin-bottom:10px}
+.tutor-welcome>b{display:block;font-size:18px}
+.tutor-welcome p{font-size:13px;line-height:1.6;color:var(--muted)}
+.tutor-suggestions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:15px}
+.tutor-suggestions button{border:1px solid var(--line);background:white;border-radius:20px;padding:8px 12px;font-size:11px;color:#526b52}
+.tutor-message{max-width:86%;padding:12px 14px;border-radius:13px;line-height:1.55}
+.tutor-message>span{display:block;font-size:10px;font-weight:700;color:#75816f;margin-bottom:5px}
+.tutor-message p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:13px}
+.tutor-message.from-ai{align-self:flex-start;background:#edf3e9;border-top-left-radius:4px}
+.tutor-message.from-user{align-self:flex-end;background:#e8ece8;border-top-right-radius:4px}
+.tutor-message.from-user>span{text-align:right}
+.tutor-thinking{color:var(--muted);font-style:italic}
+.tutor-compose{display:flex;align-items:flex-end;gap:10px;padding:14px 16px;border-top:1px solid var(--line)}
+.tutor-compose textarea{resize:vertical;min-height:48px;max-height:140px;flex:1;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;outline-color:#91a88c}
+.tutor-compose .btn{min-width:48px;height:46px;padding:10px}
+.tutor-error{margin:0;padding:0 18px 10px;color:#a34e43;font-size:12px}
+.tutor-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px 15px}
+.tutor-footer span{font-size:10px;color:var(--muted)}
+.tutor-footer .linkbtn{font-size:11px}
+.tutor-back{margin-top:16px}
+@media(max-width:600px){.tutor-settings{grid-template-columns:1fr;padding:13px}.tutor-topline{padding:13px}.tutor-topline small{max-width:170px}.tutor-limit{font-size:10px;padding:7px 8px}.tutor-chat{padding:13px;min-height:300px}.tutor-message{max-width:94%}.tutor-footer{align-items:flex-start;flex-direction:column}.tutor-compose{padding:11px}}
