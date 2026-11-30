@@ -18,10 +18,20 @@ function Dashboard({lessons,completed,favorites,reviewCards,completionDates,onGo
  const achievements=[['Первый шаг',completed.length>=1,'Заверши первый урок'],['Пять уроков',completed.length>=5,'Заверши 5 уроков'],['Половина курса',completed.length>=15,'Заверши 15 уроков'],['Весь курс',completed.length>=30,'Заверши 30 уроков'],['Коллекционер',favorites.length>=10,'Добавь 10 слов в избранное']];
  return <Panel eyebrow="ЛИЧНЫЙ КАБИНЕТ" title={<>Твой прогресс <em>в китайском.</em></>}>
  <div className="stats-grid"><div className="stat-card"><BookOpen/><b>{completed.length}/{lessons.length}</b><span>уроков завершено</span></div><div className="stat-card"><Languages/><b>{allWords(lessons).length}</b><span>слов в курсе</span></div><div className="stat-card"><Star/><b>{favorites.length}</b><span>в избранном</span></div><div className="stat-card"><Flame/><b>{streak}</b><span>дней подряд по отметкам</span></div></div>
+ <section className="studysection"><h2><BookOpen/> Учебные материалы</h2><p className="dashboard-materials-intro">Все разделы курса собраны здесь — можно сразу открыть нужный материал.</p><div className="dashboard-materials">
+ <button className="dashboard-material" onClick={()=>onGo('lessons')}><BookOpen/><b>Все уроки</b><small>{lessons.length} уроков · диалоги, слова и грамматика</small></button>
+ <button className="dashboard-material" onClick={()=>onGo('cards')}><Languages/><b>Карточки слов</b><small>{allWords(lessons).length} карточек для изучения</small></button>
+ <button className="dashboard-material" onClick={()=>onGo('dictionary')}><Search/><b>Словарь</b><small>Поиск слов и переводов</small></button>
+ <button className="dashboard-material" onClick={()=>onGo('listening')}><Headphones/><b>Аудирование</b><small>Практика понимания на слух</small></button>
+ <button className="dashboard-material" onClick={()=>onGo('speaking')}><Mic/><b>Произношение</b><small>Тренировка звуков и тонов</small></button>
+ <button className="dashboard-material" onClick={()=>onGo('builder')}><Languages/><b>Конструктор фраз</b><small>Собирай предложения</small></button>
+ <button className="dashboard-material" onClick={()=>onGo('situations')}><Star/><b>Ситуации</b><small>Китайский в повседневных диалогах</small></button>
+ <button className="dashboard-material" onClick={()=>onGo('radicals')}><BookOpen/><b>Ключи иероглифов</b><small>Основные компоненты знаков</small></button>
+ </div></section>
  <section className="studysection"><h2><Trophy/> Достижения</h2><div className="achievement-grid">{achievements.map(([name,ok,desc])=><div className={'achievement '+(ok?'earned':'')} key={name}><Award/><b>{name}</b><small>{ok?'Получено':desc}</small></div>)}</div></section>
  <section className="studysection"><h2>Следующий шаг</h2><p>{reviewCards.length?'Сегодня доступно карточек для повторения: '+reviewCards.length+'.':'Повторение карточек обновится по расписанию.'}</p><div className="actions"><button className="btn dark" onClick={()=>onGo('review')}>Повторять слова</button><button className="btn pale" onClick={()=>onGo('exam')}>Проверить знания</button></div></section>
  <p className="smallnote">Серия занятий считается по датам завершения уроков, сохранённым в аккаунте. Она не учитывает занятия, которые не были отмечены как завершённые.</p>
- <section className="app-download dashboard-download" id="android-app"><div className="app-download-mark">文</div><div className="app-download-copy"><div className="eyebrow">BOYA STUDY ДЛЯ ANDROID</div><h2>Установи <em>приложение.</em></h2><p>Открывай уроки и повторяй слова в Boya Study на телефоне. Войди в тот же аккаунт — прогресс останется общим.</p></div><a className="btn dark" href="https://github.com/sorokinartem870-boop/boya-study-platform/releases/latest/download/Boya-Study.apk">Скачать APK</a><small>Android · Тот же аккаунт и учебный прогресс</small></section></Panel>
+</Panel>
 }
 function Exam({lessons}){
  const [index,setIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[timeLeft,setTimeLeft]=useState(15*60);const lesson=lessons[index];
