@@ -206,7 +206,6 @@ function HelpPage(){
 
 export function ExtraPage({page,lessons,completed,favorites,reviewCards,completionDates,speak,activeSpeech,onGo,user}){
  if(page==='help')return <HelpPage/>;
- if(page==='tutor')return <ChineseTutor/>;
  if(page==='dashboard')return <Dashboard lessons={lessons} completed={completed} favorites={favorites} reviewCards={reviewCards} completionDates={completionDates} onGo={onGo}/>;
  if(page==='exam')return <Exam lessons={lessons}/>;
  if(page==='builder')return <Builder/>;
