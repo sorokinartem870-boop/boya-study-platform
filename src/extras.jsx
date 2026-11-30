@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { BookOpen, Trophy, Headphones, Mic, Pause, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star } from 'lucide-react';
+import { supabase } from './supabase';
+import { BookOpen, Trophy, Headphones, Mic, Pause, Search, Languages, RotateCcw, Play, Square, Award, Flame, Star, Bot, Send, Sparkles } from 'lucide-react';
 import { pinyin } from 'pinyin-pro';
 const allWords = lessons => lessons.flatMap(l=>l.vocabulary.map((w,i)=>({...w,id:l.id+'-'+i,lesson:l.n})));
 const phrases=[
@@ -22,6 +23,7 @@ function Dashboard({lessons,completed,favorites,reviewCards,completionDates,onGo
  <section className="studysection"><h2><BookOpen/> Учебные материалы</h2><p className="dashboard-materials-intro">Все разделы курса собраны здесь — можно сразу открыть нужный материал.</p><div className="dashboard-materials">
  <button className="dashboard-material" onClick={()=>onGo('lessons')}><BookOpen/><b>Все уроки</b><small>{lessons.length} уроков · диалоги, слова и грамматика</small></button>
  <button className="dashboard-material" onClick={()=>onGo('cards')}><Languages/><b>Карточки слов</b><small>{allWords(lessons).length} карточек для изучения</small></button>
+ <button className="dashboard-material tutor-material" onClick={()=>onGo('tutor')}><Bot/><b>ИИ-репетитор китайского</b><small>Задавай вопросы, разбирай грамматику и практикуй диалоги · 20 сообщений в день</small></button>
  <button className="dashboard-material" onClick={()=>onGo('dictionary')}><Search/><b>Словарь</b><small>Поиск слов и переводов</small></button>
  <button className="dashboard-material" onClick={()=>onGo('listening')}><Headphones/><b>Аудирование</b><small>Практика понимания на слух</small></button>
  <button className="dashboard-material" onClick={()=>onGo('speaking')}><Mic/><b>Произношение</b><small>Тренировка звуков и тонов</small></button>
@@ -203,8 +205,66 @@ function HelpPage(){
  </Panel>;
 }
 
+
+function ChineseTutor(){
+ const [messages,setMessages]=useState([]);
+ const [input,setInput]=useState('');
+ const [level,setLevel]=useState('Начальный (HSK 1–2)');
+ const [style,setStyle]=useState('Смешанный: китайский + русский');
+ const [remaining,setRemaining]=useState(20);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ const endRef=useRef(null);
+ useEffect(()=>{let active=true;(async()=>{const {data,error}=await supabase.functions.invoke('chinese-tutor',{body:{action:'status'}});if(!active)return;if(error)setError('Не удалось загрузить дневной лимит. '+error.message);else if(typeof data?.remainingToday==='number')setRemaining(data.remainingToday);})();return()=>{active=false}},[]);
+ useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth',block:'end'})},[messages,busy]);
+ const send=async e=>{
+  e?.preventDefault();
+  const content=input.trim();
+  if(!content||busy||remaining<=0)return;
+  setError('');
+  const next=[...messages,{role:'user',content}].slice(-8);
+  setMessages(prev=>[...prev,{role:'user',content}]);
+  setInput('');
+  setBusy(true);
+  try{
+   const {data,error:invokeError}=await supabase.functions.invoke('chinese-tutor',{body:{messages:next,level,style}});
+   if(invokeError)throw new Error(data?.error||invokeError.message||'Не удалось связаться с репетитором.');
+   if(data?.error)throw new Error(data.error);
+   if(typeof data?.remainingToday==='number')setRemaining(data.remainingToday);
+   if(data?.reply)setMessages(prev=>[...prev,{role:'assistant',content:data.reply}]);
+   else throw new Error('Репетитор не вернул ответ. Попробуй ещё раз.');
+  }catch(err){
+   setError(err.message||'Произошла ошибка. Попробуй позже.');
+   setMessages(prev=>prev.filter((m,i)=>!(i===prev.length-1&&m.role==='user'&&m.content===content)));
+   setInput(content);
+   try{const {data}=await supabase.functions.invoke('chinese-tutor',{body:{action:'status'}});if(typeof data?.remainingToday==='number')setRemaining(data.remainingToday)}catch{}
+  }finally{setBusy(false)}
+ };
+ const newChat=()=>{setMessages([]);setError('');};
+ return <Panel eyebrow="BOYA STUDY · AI TUTOR" title={<>Твой ИИ-репетитор <em>китайского.</em></>}>
+  <section className="tutor-shell">
+   <div className="tutor-topline"><div className="tutor-avatar"><Bot/></div><div><b>Репетитор Boya</b><small>Помогает только с изучением китайского языка</small></div><span className="tutor-limit">{remaining} / 20 сегодня</span></div>
+   <div className="tutor-settings">
+    <label>Твой уровень<select value={level} onChange={e=>setLevel(e.target.value)} disabled={busy}><option>Начальный (HSK 1–2)</option><option>Средний (HSK 3–4)</option><option>Продвинутый (HSK 5–6)</option></select></label>
+    <label>Формат объяснений<select value={style} onChange={e=>setStyle(e.target.value)} disabled={busy}><option>Смешанный: китайский + русский</option><option>В основном на русском</option><option>Больше практики на китайском</option></select></label>
+   </div>
+   <div className="tutor-chat" aria-live="polite">
+    {messages.length===0&&<div className="tutor-welcome"><Sparkles/><b>你好！Давай изучать китайский.</b><p>Можешь попросить объяснить грамматику, проверить предложение, разобрать иероглиф или потренировать диалог.</p><div className="tutor-suggestions"><button onClick={()=>setInput('Объясни разницу между 是 и 有')}>是 и 有</button><button onClick={()=>setInput('Помоги потренировать тоны')}>Тоны</button><button onClick={()=>setInput('Проверь моё предложение: 我喜欢学习中文。')}>Проверить фразу</button></div></div>}
+    {messages.map((m,i)=><div className={'tutor-message '+(m.role==='user'?'from-user':'from-ai')} key={i}><span>{m.role==='user'?'Ты':'Репетитор'}</span><p>{m.content}</p></div>)}
+    {busy&&<div className="tutor-message from-ai"><span>Репетитор</span><p className="tutor-thinking">Подбираю объяснение…</p></div>}
+    <div ref={endRef}/>
+   </div>
+   {error&&<p className="tutor-error" role="alert">{error}</p>}
+   <form className="tutor-compose" onSubmit={send}><textarea value={input} onChange={e=>setInput(e.target.value)} placeholder={remaining>0?'Напиши вопрос о китайском языке…':'Дневной лимит исчерпан'} maxLength={1000} rows={2} disabled={busy||remaining<=0}/><button className="btn dark" disabled={busy||!input.trim()||remaining<=0} aria-label="Отправить сообщение">{busy?'…':<Send size={17}/>}</button></form>
+   <div className="tutor-footer"><span>Каждому аккаунту доступно до 20 сообщений в день.</span><button className="linkbtn" onClick={newChat} disabled={busy}>Новый диалог ↻</button></div>
+  </section>
+  <button className="linkbtn tutor-back" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>↑ Наверх</button>
+ </Panel>;
+}
+
 export function ExtraPage({page,lessons,completed,favorites,reviewCards,completionDates,speak,activeSpeech,onGo,user}){
  if(page==='help')return <HelpPage/>;
+ if(page==='tutor')return <ChineseTutor/>;
  if(page==='dashboard')return <Dashboard lessons={lessons} completed={completed} favorites={favorites} reviewCards={reviewCards} completionDates={completionDates} onGo={onGo}/>;
  if(page==='exam')return <Exam lessons={lessons}/>;
  if(page==='builder')return <Builder/>;
