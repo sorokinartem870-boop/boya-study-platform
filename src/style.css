@@ -346,3 +346,15 @@ body{background:radial-gradient(ellipse at 82% 5%,#edf2e9 0,transparent 32%),#f7
 @keyframes flash-content-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(hover:none){.flash:hover{transform:none;box-shadow:0 20px 55px #2833210c}}
 @media(prefers-reduced-motion:reduce){.flash,.flash.is-flipped,.flashhanzi,.flashru{animation:none!important;transition:none!important}}
+
+
+/* Clear learning-material shortcuts in the personal dashboard */
+.dashboard-materials-intro{margin:-8px 0 18px;color:#777;font-size:14px;line-height:1.6}
+.dashboard-materials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dashboard-material{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:17px;border:1px solid #e8e4dd;border-radius:15px;background:#faf9f6;color:#343a31;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.dashboard-material:hover{transform:translateY(-2px);border-color:#cfc4b1;background:#fff}
+.dashboard-material>svg{width:20px;height:20px;color:#8a7658}
+.dashboard-material b{font-size:14px}
+.dashboard-material small{font-size:12px;line-height:1.45;color:#777}
+@media(max-width:760px){.dashboard-materials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.dashboard-materials{grid-template-columns:1fr}}
