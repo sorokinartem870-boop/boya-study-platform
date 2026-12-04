@@ -11,7 +11,7 @@ const phrases=[
 ];
 const keys=[['人','человек','Люди и действия','2'],['口','рот','Речь, рот и звуки','3'],['女','женщина','Слова о людях и семье','3'],['子','ребёнок','Семья и части слов','3'],['心','сердце','Чувства и мысли','4'],['手','рука','Действия руками','4'],['日','солнце, день','Время и свет','4'],['月','луна, месяц','Время и тело','4'],['水','вода','Жидкости и движение воды','4'],['木','дерево','Растения и предметы из дерева','4'],['言','речь','Язык и общение','7'],['辶','движение','Движение и путь','3']];
 function Panel({eyebrow,title,children}){return <main className="wrap content extra-page"><div className="eyebrow">{eyebrow}</div><h1 className="pagetitle">{title}</h1>{children}</main>}
-function Dashboard({lessons,completed,favorites,reviewCards,completionDates,onGo}){
+function Dashboard({lessons,completed,favorites,reviewCards,completionDates,visitorStats,onGo}){
  const dates=[...new Set(completionDates.map(x=>new Date(x).toISOString().slice(0,10)))].sort().reverse();let streak=0;let cursor=new Date();cursor.setHours(0,0,0,0);
  if(dates[0]!==cursor.toISOString().slice(0,10))cursor.setDate(cursor.getDate()-1);
  while(dates.includes(cursor.toISOString().slice(0,10))){streak++;cursor.setDate(cursor.getDate()-1);}
@@ -19,6 +19,7 @@ function Dashboard({lessons,completed,favorites,reviewCards,completionDates,onGo
  return <Panel eyebrow="ЛИЧНЫЙ КАБИНЕТ" title={<>Твой прогресс <em>в китайском.</em></>}>
  <section className="studysection dashboard-course-cta"><h2><BookOpen/> Программа курса</h2><p>Все 30 параграфов собраны в одном месте.</p><div className="actions"><button className="btn dark" onClick={()=>onGo('lessons')}>Открыть все 30 параграфов <ArrowRight/></button></div></section>
  <div className="stats-grid"><div className="stat-card"><BookOpen/><b>{completed.length}/{lessons.length}</b><span>уроков завершено</span></div><div className="stat-card"><Languages/><b>{allWords(lessons).length}</b><span>слов в курсе</span></div><div className="stat-card"><Star/><b>{favorites.length}</b><span>в избранном</span></div><div className="stat-card"><Flame/><b>{streak}</b><span>дней подряд по отметкам</span></div></div>
+ {visitorStats&&<section className="studysection"><h2>Статистика Boya Study</h2><div className="stats-grid"><div className="stat-card"><b>{visitorStats.total_visitors}</b><span>уникальных браузеров всего</span></div><div className="stat-card"><b>{visitorStats.active_now}</b><span>активны за 5 минут</span></div><div className="stat-card"><b>{visitorStats.visitors_24h}</b><span>были за 24 часа</span></div><div className="stat-card"><b>{visitorStats.new_today}</b><span>новых сегодня</span></div></div><p className="smallnote">Считаются только посетители, разрешившие анонимную статистику. Один человек на разных устройствах может учитываться несколько раз.</p></section>}
  <section className="studysection"><h2><BookOpen/> Учебные материалы</h2><p className="dashboard-materials-intro">Все разделы курса собраны здесь — можно сразу открыть нужный материал.</p><div className="dashboard-materials">
  <button className="dashboard-material" onClick={()=>onGo('lessons')}><BookOpen/><b>Все уроки</b><small>{lessons.length} уроков · диалоги, слова и грамматика</small></button>
  <button className="dashboard-material" onClick={()=>onGo('cards')}><Languages/><b>Карточки слов</b><small>{allWords(lessons).length} карточек для изучения</small></button>
@@ -206,7 +207,7 @@ function HelpPage(){
 
 export function ExtraPage({page,lessons,completed,favorites,reviewCards,completionDates,speak,activeSpeech,onGo,user}){
  if(page==='help')return <HelpPage/>;
- if(page==='dashboard')return <Dashboard lessons={lessons} completed={completed} favorites={favorites} reviewCards={reviewCards} completionDates={completionDates} onGo={onGo}/>;
+ if(page==='dashboard')return <Dashboard lessons={lessons} completed={completed} favorites={favorites} reviewCards={reviewCards} completionDates={completionDates} visitorStats={visitorStats} onGo={onGo}/>;
  if(page==='exam')return <Exam lessons={lessons}/>;
  if(page==='builder')return <Builder/>;
  if(page==='listening')return <Listening lessons={lessons} speak={speak} activeSpeech={activeSpeech}/>;
