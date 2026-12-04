@@ -17,6 +17,7 @@ export const supabase = url && publishableKey
         signInWithPassword: async () => ({ error: new Error('Добавь настройки Supabase в .env.local.') }),
         signOut: async () => ({ error: null }),
       },
+      rpc: async () => ({ data: null, error: new Error('Добавь настройки Supabase в .env.local.') }),
       from: () => ({
         select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
         upsert: async () => ({ error: new Error('Добавь настройки Supabase в .env.local.') }),
